@@ -35,7 +35,8 @@
       });
       if (!response.ok || !(await response.json()).ok) throw new Error();
       form.hidden = true;
-      status.textContent = 'Thank you! We received your signup for ' + title + '. We’ll contact you at ' + payload.email + ' with the next steps. No payment has been taken.';
+      form.closest('.entry').hidden = true;
+      document.querySelector('#blast-receipt').hidden = false;
       form.reset();
     } catch {
       status.className = 'error';
@@ -44,7 +45,12 @@
       button.textContent = original;
     } finally {
       clearTimeout(timeout);
-      status.focus();
+      if (form.hidden) {
+        document.querySelector('#receipt-title').focus({preventScroll:true});
+        document.querySelector('#blast-receipt').scrollIntoView({block:'start'});
+      } else {
+        status.focus();
+      }
     }
   });
   button.disabled = false;
