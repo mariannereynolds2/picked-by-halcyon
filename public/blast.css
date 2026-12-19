@@ -98,3 +98,8 @@
 .registration .receipt h2{color:var(--kf-deep);margin-bottom:20px}
 .receipt a{font-weight:700;text-underline-offset:3px}
 .receipt .signature{border-top:1px solid var(--line);padding-top:18px}
+
+/* Secondary actions in the Book Blast offer only. */
+.blast .registration .package a.btn {display:flex; text-align:center; border-color:#c1dfe4; background:transparent; color:white}
+.blast .registration .package a.btn:is(:hover,:focus-visible,:active) {background:white; color:var(--kf-deep); border-color:white}
+.blast .offer + .other-sample a.btn:is(:hover,:focus-visible,:active) {background:var(--kf);color:white;border-color:var(--kf)}
