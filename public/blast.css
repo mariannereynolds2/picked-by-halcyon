@@ -61,3 +61,34 @@
   .blast .portrait{width:min(68%,220px);margin-inline:auto}
   .blast .writer .actions{align-items:flex-start;flex-direction:column}
 }
+
+.blast-invite{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 18px;margin:0 auto 20px;color:var(--kf-deep)}
+.blast .offer{background:#f6e2d3;border:0;border-radius:12px;padding:clamp(22px,4vw,40px);margin-bottom:20px}
+.blast .other-sample{text-align:center;font-weight:700;margin-bottom:48px}
+.blast .registration{display:grid;grid-template-columns:2fr 3fr;max-width:990px;margin:32px auto 60px;background:white;box-shadow:0 12px 42px #0a3c4810;border-radius:14px;overflow:hidden;overflow-wrap:anywhere}
+.registration .package,.registration .entry{padding:clamp(24px,4vw,46px);min-width:0}
+.registration .package{background:var(--kf-deep);color:#e4eeeb}
+.registration .package :is(h2,h3,a){color:white}
+.registration .package .label{color:var(--brass)}
+.registration .package h3{font-size:1.48rem;margin:24px 0 8px}
+.registration .package h2{font-size:3rem;margin:8px 0}
+.registration .package a{display:block;font-size:.95rem;font-weight:700;text-underline-offset:4px;margin:14px 0}
+.registration .package p:first-of-type{padding-bottom:22px;border-bottom:1px solid #ffffff52}
+.registration .entry h2{margin:0 0 12px;font-size:2.15rem}
+.registration .entry>p{color:var(--ink-2)}
+#blast-form{display:grid;gap:16px}
+#blast-form .field,#blast-form input,#blast-form textarea{min-width:0}
+#blast-form .field span,#blast-form small{color:var(--ink-2);font-weight:500}
+#blast-form .agree{display:flex;gap:10px;align-items:flex-start;font-size:.94rem;cursor:pointer}
+#blast-form .agree input{accent-color:var(--kf);width:19px;height:19px;flex:none;margin:3px 0}
+#blast-form[hidden],#blast-status:empty{display:none}
+#blast-status{margin:18px 0;font-weight:700;color:var(--ok);padding:14px;background:var(--paper);border-radius:6px}
+#blast-status.error{color:var(--err)}
+.registration .direct{margin-top:18px;font-size:.91rem}
+@media(max-width:780px){
+ .blast .registration{display:flex;flex-direction:column;margin:22px auto 36px}
+ .registration .entry{order:-1}
+ .registration .entry,.registration .package{padding:24px 18px}
+ .blast .offer{flex-direction:column;align-items:start}
+ .blast .offer>a{max-width:100%}
+}

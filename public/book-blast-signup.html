@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Author signup | End of Year Book Blast | Picked by Halcyon</title>
+<meta name="description" content="Sign up for the December 23, 2026 Book Blast. A single $25 USD payment covers your author profile, website spotlight and reader email feature.">
+<link rel="canonical" href="https://picked.halcyonliterary.com/book-blast-signup">
+<link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=20261110c">
+<link rel="stylesheet" href="/blast.css?v=20261219b"></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap"><a class="logo" href="/" aria-label="Picked by Halcyon home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0E5A6B"/><path d="M11 6h10v20l-5-4-5 4z" fill="#C2581B"/><path d="M11 6h10v3H11z" fill="#E07A3C"/></svg><span class="logo-word">Picked <span>by</span> Halcyon</span></a><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button><nav class="site-nav" id="site-nav" aria-label="Main"><a href="/picks.html">Picks</a><a href="/genres.html">Shelves</a><a href="/authors.html">Authors</a><a href="/about.html">About</a><a class="nav-authors" href="/book-blast">View previews</a></nav></div></header>
+<main id="main" class="blast"><div class="wrap">
+<div class="intro"><div class="label">Picked by Halcyon &nbsp; / &nbsp; December 23, 2026</div>
+<h1>End of Year Book Blast</h1>
+<p>Sign up to put your book in front of readers choosing their first reads of 2027.</p></div>
+<div class="registration">
+<aside class="package"><div class="label">Campaign fee</div><h2>$25 USD</h2><p>One payment per book. No extra fees.</p>
+<h3>Website spotlight</h3><p>Your cover, a personal introduction to the book and a link to Amazon. Your spotlight goes live when you confirm participation.</p>
+<h3>Author profile</h3><p>Your portrait, biography and a link to your website.</p>
+<h3>December 23 email</h3><p>A feature in the email to our readers, with a direct link to your Amazon listing.</p>
+<a href="/book-blast">View the website spotlight →</a><a href="/book-blast-email">Preview the reader email →</a></aside>
+<section class="entry" aria-labelledby="signup-heading"><h2 id="signup-heading">Book Blast signup</h2>
+<p>We’ll email you to confirm your details, arrange payment and collect your cover, portrait and bio. No payment is taken here.</p>
+<form id="blast-form" action="/api/pbh/contact" method="post">
+<div class="field"><label for="writer">Author or pen name</label><input id="writer" name="name" required maxlength="160" autocomplete="name" pattern=".*\S.*"></div>
+<div class="field"><label for="reply">Contact email</label><input id="reply" name="email" type="email" autocomplete="email" required maxlength="250"></div>
+<div class="field"><label for="work">Book title</label><input id="work" name="title" required maxlength="230" pattern=".*\S.*"></div>
+<div class="field"><label for="listing">Amazon book link <span>(if available)</span></label><input id="listing" name="listing" type="url" placeholder="https://www.amazon.com/dp/…" maxlength="600" pattern="https?://.+" title="Enter a full link beginning with https://"></div>
+<div class="field"><label for="pitch">What should readers know about your book? <span>(if you’d like to share)</span></label><textarea id="pitch" name="pitch" rows="3" maxlength="1800"></textarea></div>
+<input hidden name="honeypot" tabindex="-1" autocomplete="off">
+<label class="agree"><input type="checkbox" name="fee" required><span>I understand that the December 23 Book Blast costs $25 USD per book.</span></label>
+<button class="btn btn-primary" type="submit" disabled>Submit Book Blast signup →</button>
+<small>We’ll use these details to arrange your feature. <a href="/privacy.html">Privacy policy</a></small>
+</form>
+<p id="blast-status" tabindex="-1" role="status" aria-live="polite"></p>
+<noscript>Enable JavaScript to use this form or email us with your name and book title.</noscript>
+<div class="direct">Questions? <a href="mailto:hello@halcyonliterary.com?subject=December%2023%20Book%20Blast">hello@halcyonliterary.com</a></div>
+</section></div></div></main>
+<script src="/blast-signup.js" defer></script>
+<footer class="site-footer"><div class="wrap"><div class="top"><div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0E5A6B"/><path d="M11 6h10v20l-5-4-5 4z" fill="#C2581B"/><path d="M11 6h10v3H11z" fill="#E07A3C"/></svg><span class="logo-word">Picked <span>by</span> Halcyon</span></a><p>Reader-first book recommendations from Halcyon Literary House. Every book we pick keeps its own page.</p></div><div><h2>Readers</h2><ul><li><a href="/picks.html">Current picks</a></li><li><a href="/picks.html#archive">Past picks</a></li><li><a href="/genres.html">All shelves</a></li><li><a href="/authors.html">Authors</a></li></ul></div><div><h2>Shelves</h2><ul><li><a href="/genres/mystery-thriller.html">Mystery &amp; Thriller</a></li><li><a href="/genres/romance.html">Romance</a></li><li><a href="/genres/fantasy.html">Fantasy</a></li><li><a href="/genres/historical-fiction.html">Historical Fiction</a></li><li><a href="/genres/literary-fiction.html">Literary Fiction</a></li></ul></div><div><h2>Authors</h2><ul><li><a href="/book-blast">Book Blast previews</a></li><li><a href="/book-blast-signup">Book Blast signup</a></li><li><a href="/fr/">En français</a></li><li><a href="/submit.html#kit">What to send</a></li><li><a href="/share.html">Featured author kit</a></li><li><a href="/standards.html">How we choose books</a></li></ul></div></div><div class="bottom"><span>© 2026 Halcyon Literary House. </span><span><a href="/about.html">About</a> · <a href="/standards.html">Editorial standards</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:hello@halcyonliterary.com">hello@halcyonliterary.com</a></span></div></div></footer><script src="/site.js?v=20261110c" defer></script></body></html>
