@@ -42,10 +42,16 @@ function authors(){const rows=filtered(store.authors,["name","books"]).map(a=>'<
 function team(){const rows=filtered(store.team,["name","role"]).map(a=>'<tr><td><div class="book-cell">'+(a.photo?'<img class="thumb" src="'+esc(a.photo)+'" loading="lazy" alt="">':"")+'<div><strong>'+esc(a.name)+'</strong><small>'+esc(a.bio)+'</small></div></div></td><td>'+esc(a.role)+'</td><td>'+pill(a.visible?"visible":"hidden")+'</td><td>'+buttons({entity:"team",id:a.id})+'</td></tr>');return panel("Editorial & outreach team",filterBar("team",[])+table(["Team member","Role","On website","Manage"],rows));}
 function submissions(){let rows=filtered(store.submissions,["book_title","author_name","genre","email"]).map(a=>'<tr><td><strong>'+esc(a.book_title)+'</strong><small>'+esc(a.author_name)+" · "+esc(a.email)+'</small></td><td>'+esc(a.genre)+'</td><td>'+esc(short(a.why_fit))+'</td><td>'+pill(a.status)+'</td><td><div class="actions"><button class="mini" data-detail="'+esc(a.id)+'">Details</button><select data-submission="'+esc(a.id)+'">'+["new","reviewing","approved","declined"].map(v=>'<option value="'+v+'"'+(a.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></div></td></tr>');return panel("Book submissions",filterBar("submissions",["new","reviewing","approved","declined"])+table(["Submission","Genre","Why it fits","Status","Review"],rows)+'<p class="badge-note">Approving a submission marks it reviewed; it does not publish the book automatically. Create the listing separately after editorial verification.</p>');}
 function messages(){const rows=filtered(store.messages,["name","email","subject","message"]).map(x=>'<tr><td><strong>'+esc(x.name)+'</strong><small>'+esc(x.email)+'</small></td><td>'+esc(x.subject||"—")+'</td><td>'+(String(x.subject||'').startsWith('Book Blast signup |')?'<details><summary>View signup</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.message)+'</div></details>':esc(short(x.message)))+'</td><td>'+esc(x.created_at)+'</td></tr>');return panel("Contact enquiries",filterBar("messages",[])+table(["Sender","Subject","Message","Received"],rows));}
+document.addEventListener("change",e=>{
+ if(e.target.id==="readerAuthor"){
+  $("#readerAfter").value="0";
+  $("#readerResult").textContent="";
+ }
+});
 function authorExports(){
  return panel("Book Blast · Author newsletters",`
  <p>Choose an author. Leave the starting number at 0 for the complete confirmed list. For later handoffs, enter the last number you sent to this author. Apply unsubscribe rows before sending any newsletter.</p>
- <label>Author <select id="readerAuthor"><option value="jenna-hendricks">Jenna Hendricks</option></select></label>
+ <label>Author <select id="readerAuthor"><option value="jenna-hendricks">Jenna Hendricks</option><option value="edward-krauss">Edward M. Krauss</option></select></label>
  <label>Changes after <input id="readerAfter" type="number" min="0" step="1" value="0" style="max-width:110px"></label>
  <button type="button" class="primary" id="readerDownload">Download CSV</button>
  <p id="readerResult" role="status"></p>`);

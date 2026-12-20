@@ -171,7 +171,7 @@ async function readAdmin(db){
  return {ok:true,books:results[0].results.map(toBook),authors:results[1].results.map(toAuthor),team:results[2].results,submissions:results[3].results,newsletter:results[4].results,messages:results[5].results,days:results[6].results,pages:results[7].results,views30:results[8]?.n||0};
 }
 // Only published profiles can receive newsletter signups.
-const profiles = new Map([["jenna-hendricks","Jenna Hendricks"]]);
+const profiles = new Map([["jenna-hendricks","Jenna Hendricks"],["edward-krauss","Edward M. Krauss"]]);
 async function authorNews(req,env,db){
  const admin=req.method==="GET";
  if(admin && !await authorized(req,env))return failure("Login required.",401);

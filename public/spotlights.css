@@ -53,3 +53,15 @@
 #newsletter fieldset p{font-size:.91rem;color:var(--ink-2);margin:16px 0}
 #newsletter [role=status]{color:var(--kf-deep);font-weight:700;margin:16px 0 0}
 #newsletter [role=status]:empty{display:none}
+.collection .story + .story{margin-top:32px}
+.geecee .story h2{font-size:clamp(3rem,6vw,4.6rem);margin-bottom:0}
+.geecee .subtitle{font:italic 400 1.8rem/1.25 var(--serif);color:var(--kf-deep);margin:.2em 0}
+.geecee .byline{font-size:1.35rem}
+.geecee .profile{max-width:1030px}
+.geecee #author{display:grid;grid-template-columns:24% 1fr;align-items:center;gap:5%}
+.geecee #author img{width:100%;height:auto;border-radius:8px}
+.geecee .links{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:700px){
+ .geecee #author{grid-template-columns:100%;gap:18px}
+ .geecee #author img{max-width:160px}
+}
