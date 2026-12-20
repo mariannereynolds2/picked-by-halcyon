@@ -1,0 +1,31 @@
+.edition .winter{background:radial-gradient(circle at 20% 35%,#196474,transparent 55%),linear-gradient(120deg,#0a3c48,#072c35);color:#f2f5f3}
+.edition .winter h1,.edition .winter .byline a{color:white}
+.edition h1{font-size:clamp(2.55rem,5.4vw,5rem);line-height:1.05;margin:15px 0}
+.edition .kicker{font:800 .78rem/1.65 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#963e14;margin:0}
+.edition .winter .kicker{color:#ffcb99}
+.edition section.winter{padding:clamp(40px,6vw,80px) 0;text-align:center;font-size:1.16rem}
+.edition .back{display:inline-block;font-weight:700;font-size:.92rem;padding:19px 0}
+.edition .story{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:7%;max-width:1030px;padding:54px 0;margin:auto}
+.edition .collection{padding:44px 0 64px}
+.edition .collection .story{background:#fff;border:1px solid var(--line);padding:4%;border-radius:18px;max-width:950px}
+.edition .collection .jacket{max-width:208px}
+.edition .jacket{width:100%;max-width:286px;height:auto;display:block;margin:auto;box-shadow:0 18px 28px #001e2840,0 3px 6px #001e2833;border-radius:2px 6px 6px 2px}
+.edition .byline{font:500 1.65rem/1.25 var(--serif);margin:10px 0}
+.edition .series{color:#c8e6ec;margin:12px 0}
+.edition .lead{font:italic 400 clamp(1.45rem,2.5vw,2.15rem)/1.22 var(--serif);margin:28px 0}
+.edition .story h2{font-size:clamp(2.2rem,4.4vw,3.6rem);margin:12px 0}
+.edition .story h2 a{text-decoration:none;color:var(--kf-deep)}
+.edition .story h2 a:hover{text-decoration:underline}
+.edition .reading{max-width:730px;width:89%;margin:54px auto 70px;font:400 clamp(1.18rem,2vw,1.38rem)/1.6 var(--serif)}
+.edition .reading h2{font-size:clamp(1.85rem,3vw,2.4rem);margin:32px 0 16px;color:var(--kf-deep)}
+.edition #author{padding:30px;margin:36px 0;background:#e2ece9;border-left:4px solid var(--kf);scroll-margin-top:100px}
+.edition #author h2{margin:10px 0}
+.edition .btn{font:700 1rem/1.45 var(--sans);white-space:normal;text-align:center}
+@media(max-width:700px){
+.edition .story{grid-template-columns:100%;gap:30px;padding:32px 0;text-align:center}
+.edition .collection .story{padding:28px 16px}
+.edition .story .jacket,.edition .collection .jacket{max-width:170px}
+.edition .kicker{font-size:.7rem}
+.edition #author{padding:22px}
+.edition .reading{margin-top:32px}
+}
