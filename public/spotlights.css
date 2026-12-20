@@ -29,3 +29,14 @@
 .edition #author{padding:22px}
 .edition .reading{margin-top:32px}
 }
+
+.spotlight .imprint{text-align:center;padding:36px 5%;font-size:.85rem;letter-spacing:.09em}
+.spotlight .imprint p{margin:0}
+.spotlight .feature-intro{max-width:1030px;padding-top:42px}
+.spotlight .feature-intro h2{font-size:clamp(2rem,4vw,3.35rem);margin-top:12px;color:var(--kf-deep)}
+.spotlight .story{padding-block:30px;border-bottom:1px solid var(--line)}
+.spotlight .story h2{font-size:clamp(1.85rem,3vw,2.4rem);color:var(--kf-deep)}
+.spotlight .story .series{color:var(--ink-2)}
+.spotlight .reading{margin-top:32px}
+.spotlight #author .kicker{font-size:.88rem;color:#963e14}
+@media(max-width:700px){.spotlight .feature-intro{text-align:center}.spotlight .story div>p:not([class]){text-align:left}}

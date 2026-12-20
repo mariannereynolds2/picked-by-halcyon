@@ -98,6 +98,12 @@
   document.addEventListener("DOMContentLoaded", () => {
     /* Menu */
     const toggle = $("[data-nav-toggle]"), nav = $("#site-nav");
+    if (nav && !nav.querySelector('a[href="/book-blast-2026"]')) {
+      const blast = document.createElement("a");
+      blast.href = "/book-blast-2026";
+      blast.textContent = FR ? "Book Blast de fin d’année" : "End-of-Year Book Blast";
+      nav.insertBefore(blast, nav.querySelector(".nav-authors"));
+    }
     if (toggle && nav) {
       toggle.addEventListener("click", () => {
         const open = nav.classList.toggle("is-open");
@@ -324,3 +330,4 @@
     }
   });
 })();
+
