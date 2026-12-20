@@ -170,6 +170,82 @@ async function readAdmin(db){
  ]);
  return {ok:true,books:results[0].results.map(toBook),authors:results[1].results.map(toAuthor),team:results[2].results,submissions:results[3].results,newsletter:results[4].results,messages:results[5].results,days:results[6].results,pages:results[7].results,views30:results[8]?.n||0};
 }
+// Only published profiles can receive newsletter signups.
+const profiles = new Map([["jenna-hendricks","Jenna Hendricks"]]);
+async function authorNews(req,env,db){
+ const admin=req.method==="GET";
+ if(admin && !await authorized(req,env))return failure("Login required.",401);
+ if(!admin && (req.method!=="POST"||!req.headers.get("Content-Type")?.startsWith("application/json")))return failure("Invalid request.",400);
+ const b=admin?Object.fromEntries(new URL(req.url).searchParams):await req.json().catch(()=>({}));
+ const author=b?.author,name=profiles.get(author);
+ if(!name)return failure("Unknown author.",404);
+ const sql=(query,...args)=>db.prepare(query).bind(...args);
+ await db.prepare(`CREATE TABLE IF NOT EXISTS pbh_author_news (
+   author TEXT NOT NULL,email TEXT NOT NULL,token_hash TEXT UNIQUE NOT NULL,
+   requested INTEGER NOT NULL,confirmed INTEGER,consent TEXT NOT NULL,
+   PRIMARY KEY(author,email))`).run();
+ // Use a per-author sequence for incremental CSVs, even for simultaneous confirmations.
+ await db.prepare(`CREATE TABLE IF NOT EXISTS pbh_reader_events (
+   id INTEGER PRIMARY KEY AUTOINCREMENT,author TEXT NOT NULL,email TEXT NOT NULL,
+   event TEXT NOT NULL,recorded INTEGER NOT NULL)`).run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS pbh_events_by_reader ON pbh_reader_events(author,email,id)").run();
+ const now=Date.now(),day=86400000;
+ if(admin){
+   const after=Number(b.after||0);
+   if(!Number.isSafeInteger(after)||after<0)return failure("Invalid export number.");
+   const {results}=await sql(`SELECT id,event,email,recorded FROM pbh_reader_events e
+    WHERE author=? AND id>? AND id=(SELECT MAX(id) FROM pbh_reader_events
+      WHERE author=e.author AND email=e.email) AND (event='subscribe' OR
+      EXISTS(SELECT 1 FROM pbh_reader_events WHERE author=e.author AND email=e.email AND event='subscribe' AND id<=?))
+    ORDER BY id LIMIT 1000`,author,after,after).all();
+   return respond({ok:true,name,rows:results});
+ }
+ if(b.op==="confirm"||b.op==="remove"){
+   if(!/^[a-f0-9]{64}$/.test(b.token))return failure("Invalid link.");
+   const hash=await sha256hex(b.token);
+   const remove=b.op==="remove";
+   const condition=remove?"confirmed IS NOT NULL":"confirmed IS NULL AND requested>?";
+   const args=remove?[author,hash]:[author,hash,now-day];
+   const [,changed]=await db.batch([
+    sql(`INSERT INTO pbh_reader_events(author,email,event,recorded)
+     SELECT author,email,?,? FROM pbh_author_news WHERE author=? AND token_hash=? AND ${condition}`,
+     remove?"unsubscribe":"subscribe",now,...args),
+    remove?sql("DELETE FROM pbh_author_news WHERE author=? AND token_hash=?",...args):
+      sql("UPDATE pbh_author_news SET confirmed=? WHERE author=? AND token_hash=? AND "+condition,now,...args)
+   ]);
+   if(!remove&&!changed.meta.changes&&!await sql("SELECT 1 FROM pbh_author_news WHERE author=? AND token_hash=? AND confirmed IS NOT NULL",author,hash).first())return failure("This link has expired. Please sign up again.");
+   return respond({ok:true});
+ }
+ if(b.op!=="join"||b.consent!==true||b.website||typeof b.email!=="string")return failure("Please confirm your newsletter choice.");
+ const email=b.email.trim().toLowerCase();
+ if(!isEmail(email)||email.length>254||!/^([a-z0-9][a-z0-9._%+'-]*)@[a-z0-9.-]+$/i.test(email))return failure("Please check your email address.");
+ if(!env.RESEND_API_KEY)return failure("Email confirmation is temporarily unavailable.",503);
+ const ip=req.headers.get("CF-Connecting-IP");
+ if(ip){
+   await db.prepare("CREATE TABLE IF NOT EXISTS pbh_news_limits(bucket TEXT PRIMARY KEY,expires INTEGER,hits INTEGER)").run();
+   const bucket=await sha256hex(env.RESEND_API_KEY+":"+ip+":"+Math.floor(now/3600000));
+   await sql("DELETE FROM pbh_news_limits WHERE expires<?",now).run();
+   const allowed=await sql("INSERT INTO pbh_news_limits VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 WHERE hits<15",bucket,now+3600000).run();
+   if(!allowed.meta.changes)return failure("Please try again in an hour.",429);
+ }
+ const token=randomHex(32),hash=await sha256hex(token);
+ await sql("DELETE FROM pbh_author_news WHERE confirmed IS NULL AND requested<?",now-day).run();
+ const r=await sql(`INSERT INTO pbh_author_news(author,email,requested,token_hash,consent)
+   VALUES(?,?,?,?,?) ON CONFLICT(author,email) DO UPDATE SET requested=excluded.requested,
+   token_hash=excluded.token_hash, consent=excluded.consent WHERE confirmed IS NULL AND requested<?`,
+   author,email,now,hash,"Share my email with "+name+" for this author's newsletter only. v1",now-600000).run();
+ if(r.meta.changes){
+   const url="https://picked.halcyonliterary.com/"+author+"#";
+   try{
+    await sendMail(env,{from:FROM,to:[email],reply_to:INBOX,subject:"Confirm your subscription to "+name+"’s newsletter",
+     text:"Confirm within 24 hours to let Picked by Halcyon share your email with "+name+" for book news. Open this link and choose Confirm.\n\n"+url+"confirm="+token+"\n\nIf you didn’t request this, ignore this email. To withdraw from our list, visit "+url+"remove="+token+"\n\nIf you already receive the author’s newsletter, use its unsubscribe link too.\nPicked by Halcyon"});
+   }catch{
+     await sql("DELETE FROM pbh_author_news WHERE token_hash=? AND confirmed IS NULL",hash).run();
+     return failure("We couldn’t send the confirmation. Please try again later.",503);
+   }
+ }
+ return respond({ok:true});
+}
 export async function onRequest(context){
  const {request:req,env,params}=context,action=String(params.action||""),db=env.PBH_DB;
  if(!db)return failure("Dashboard storage is not configured.",503);
@@ -241,6 +317,7 @@ export async function onRequest(context){
    const out=[];for(const x of r.results){if(/^\/books\/[\w-]+\.html$/.test(x.feature||""))out.push({...x,link:url.origin+"/report.html?page="+encodeURIComponent(x.feature)+"&key="+(await reportKey(env,x.feature))})}
    return respond({ok:true,links:out});
  }
+ if(action==="author-news")return await authorNews(req,env,db);
  if(action==="newsletter"&&method==="POST"){
    const b=await req.json().catch(()=>({})),email=cut(b.email,250).toLowerCase();
    if(!isEmail(email))return failure("Enter an email address like name@example.com.");

@@ -40,3 +40,16 @@
 .spotlight .reading{margin-top:32px}
 .spotlight #author .kicker{font-size:.88rem;color:#963e14}
 @media(max-width:700px){.spotlight .feature-intro{text-align:center}.spotlight .story div>p:not([class]){text-align:left}}
+
+
+#newsletter{margin:44px 0 0;padding:clamp(18px,4vw,38px);border-radius:16px;background:#fff;border:1px solid var(--line);scroll-margin-top:95px}
+#newsletter h2{margin:10px 0}
+#newsletter form{font:500 1rem/1.55 var(--sans)}
+#newsletter fieldset{padding:0;border:none;margin:0;min-width:0}
+#newsletter [hidden]{display:none}
+#newsletter input[type=email]{font:inherit;width:100%;margin:8px 0 18px;padding:13px;border-radius:7px;border:1px solid #63797c}
+#newsletter .permission{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+#newsletter input[type=checkbox]{margin:3px 0 0;flex:none;width:19px;height:19px;accent-color:var(--kf)}
+#newsletter fieldset p{font-size:.91rem;color:var(--ink-2);margin:16px 0}
+#newsletter [role=status]{color:var(--kf-deep);font-weight:700;margin:16px 0 0}
+#newsletter [role=status]:empty{display:none}

@@ -42,7 +42,34 @@ function authors(){const rows=filtered(store.authors,["name","books"]).map(a=>'<
 function team(){const rows=filtered(store.team,["name","role"]).map(a=>'<tr><td><div class="book-cell">'+(a.photo?'<img class="thumb" src="'+esc(a.photo)+'" loading="lazy" alt="">':"")+'<div><strong>'+esc(a.name)+'</strong><small>'+esc(a.bio)+'</small></div></div></td><td>'+esc(a.role)+'</td><td>'+pill(a.visible?"visible":"hidden")+'</td><td>'+buttons({entity:"team",id:a.id})+'</td></tr>');return panel("Editorial & outreach team",filterBar("team",[])+table(["Team member","Role","On website","Manage"],rows));}
 function submissions(){let rows=filtered(store.submissions,["book_title","author_name","genre","email"]).map(a=>'<tr><td><strong>'+esc(a.book_title)+'</strong><small>'+esc(a.author_name)+" · "+esc(a.email)+'</small></td><td>'+esc(a.genre)+'</td><td>'+esc(short(a.why_fit))+'</td><td>'+pill(a.status)+'</td><td><div class="actions"><button class="mini" data-detail="'+esc(a.id)+'">Details</button><select data-submission="'+esc(a.id)+'">'+["new","reviewing","approved","declined"].map(v=>'<option value="'+v+'"'+(a.status===v?" selected":"")+'>'+v+'</option>').join("")+'</select></div></td></tr>');return panel("Book submissions",filterBar("submissions",["new","reviewing","approved","declined"])+table(["Submission","Genre","Why it fits","Status","Review"],rows)+'<p class="badge-note">Approving a submission marks it reviewed; it does not publish the book automatically. Create the listing separately after editorial verification.</p>');}
 function messages(){const rows=filtered(store.messages,["name","email","subject","message"]).map(x=>'<tr><td><strong>'+esc(x.name)+'</strong><small>'+esc(x.email)+'</small></td><td>'+esc(x.subject||"—")+'</td><td>'+(String(x.subject||'').startsWith('Book Blast signup |')?'<details><summary>View signup</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.message)+'</div></details>':esc(short(x.message)))+'</td><td>'+esc(x.created_at)+'</td></tr>');return panel("Contact enquiries",filterBar("messages",[])+table(["Sender","Subject","Message","Received"],rows));}
-function newsletter(){const rows=filtered(store.newsletter,["email"]).map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.created_at)+'</td></tr>');return panel("Subscriber list",filterBar("subscribers",[])+table(["Email","Joined"],rows)+'<p class="badge-note">Only signups captured in this Cloudflare database are included. Existing historical subscribers are not automatically imported.</p>');}
+function authorExports(){
+ return panel("Book Blast · Author newsletters",`
+ <p>Choose an author. Leave the starting number at 0 for the complete confirmed list. For later handoffs, enter the last number you sent to this author. Apply unsubscribe rows before sending any newsletter.</p>
+ <label>Author <select id="readerAuthor"><option value="jenna-hendricks">Jenna Hendricks</option></select></label>
+ <label>Changes after <input id="readerAfter" type="number" min="0" step="1" value="0" style="max-width:110px"></label>
+ <button type="button" class="primary" id="readerDownload">Download CSV</button>
+ <p id="readerResult" role="status"></p>`);
+}
+document.addEventListener("click",async e=>{
+ if(e.target.id!=="readerDownload")return;
+ const author=$("#readerAuthor").value, after=Number($("#readerAfter").value);
+ const note=$("#readerResult"),button=e.target;
+ if(!Number.isSafeInteger(after)||after<0){note.textContent="Enter a whole number of 0 or more.";return}
+ button.disabled=true;
+ try{
+  const {rows,name}=await request("author-news?author="+encodeURIComponent(author)+"&after="+after,null,"GET");
+  if(!rows.length){note.textContent="No confirmed signups or changes to export.";return}
+  const last=rows[rows.length-1].id;
+  const records=rows.map(r=>({email:r.email,action:r.event,recorded_utc:new Date(r.recorded).toISOString(),number:r.id}));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv(records)],{type:"text/csv;charset=utf-8"}));
+  a.download=author+"-newsletter-after-"+after+"-through-"+last+".csv";
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  note.textContent=name+" · "+rows.length+" records. After sharing this file, use "+last+" as the next starting number."+(rows.length===1000?" Download the next batch to check for more.":"");
+ }catch{note.textContent="Unable to export. Refresh and sign in again."}
+ finally{button.disabled=false}
+});
+function newsletter(){const rows=filtered(store.newsletter,["email"]).map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.created_at)+'</td></tr>');return authorExports()+panel("Halcyon subscriber list",filterBar("subscribers",[])+table(["Email","Joined"],rows)+'<p class="badge-note">Only signups captured in this Cloudflare database are included. Existing historical subscribers are not automatically imported.</p>');}
 function analytics(){return '<div class="cards">'+metric("Page views • last 30 days",store.views30,"Counted on each page load")+metric("Pages with visits",store.pages.length,"Distinct page paths")+metric("Newsletter signups",store.newsletter.length,"Recorded in this database")+metric("Book submissions",store.submissions.length,"Recorded in this database")+'</div><div class="split">'+panel("Visits over time",daysChart())+panel("Top page paths",topPages())+'</div>'+panel("Download records",'<p class="muted">Export daily traffic totals or page-by-page visits as CSV. Analytics start when the tracking script is enabled; older traffic cannot be reconstructed from these records.</p><div class="actions"><button class="ghost" data-export="days">Export daily views CSV</button><button class="ghost" data-export="pages">Export page views CSV</button></div>');}
 function draw(){const t=titles[active];$("#heading").textContent=t[0];$("#subtitle").textContent=t[1];$("#nav").querySelectorAll("button").forEach(b=>b.classList.toggle("selected",b.dataset.tab===active));const f={overview,books,authors,team,submissions,messages,newsletter,analytics}[active];$("#content").innerHTML=store?f():empty("Loading…");$("#add").hidden=false;$("#add").textContent=active==="authors"?"+ Add Author":active==="team"?"+ Add Team Member":"+ Add a Book";$("#content").querySelector("#search")?.addEventListener("input",e=>{const start=e.target.selectionStart;filter=e.target.value;draw();const input=$("#search");if(input){input.focus();input.setSelectionRange(start,start)}});$("#content").querySelector("#statusFilter")?.addEventListener("change",e=>{statusFilter=e.target.value;draw()})}
 async function load(){try{store=await request("admin",null,"GET");$("#loginScreen").hidden=true;draw()}catch(e){if(e.status===401){$("#loginScreen").hidden=false;$("#loginError").textContent=""}else{$("#loginScreen").hidden=false;$("#loginError").textContent=e.message}}}
@@ -149,3 +176,4 @@ load();
   try{await request("change-password",{current:d.current,username:d.username,password:d.password});dlg.close();notify("Password changed.")}catch(x){pe.textContent=x.message}});
 })();
 })();
+
