@@ -31,11 +31,13 @@ export async function onRequest({request,env,next,waitUntil}){
     }
   }catch(e){console.error("Analytics middleware",e)}
   const rewriter=new HTMLRewriter()
+    .on("a.logo > svg",{element(e){e.replace('<img class="brand-symbol" src="/picked-halcyon-mark.png" width="38" height="38" alt="" aria-hidden="true">',{html:true})}})
+    .on('link[rel="icon"]',{element(e){e.setAttribute("href","/picked-halcyon-mark.png");e.setAttribute("type","image/png");e.setAttribute("sizes","256x256")}})
     .on("nav.site-nav",{element(e){e.setInnerContent(navigation(path,fr),{html:true})}})
     .on("footer.site-footer .top > div:nth-child(4) > ul",{element(e){e.setInnerContent(fr?FOOT_FR:FOOT_EN,{html:true})}})
     .on("footer.site-footer .bottom > span:first-child",{element(e){e.setInnerContent("© 2026 Halcyon Literary House.")}})
     .on('meta[name="theme-color"]',{element(e){e.setAttribute("content","#4B2031")}})
-    .on('link[rel="stylesheet"]',{element(e){const href=e.getAttribute("href")||"";if(/^\/(styles|spotlights|blast)\.css(?:\?|$)/.test(href))e.setAttribute("href",href.split("?")[0]+"?v=20261228-editorial")}});
+    .on('link[rel="stylesheet"]',{element(e){const href=e.getAttribute("href")||"";if(/^\/(styles|spotlights|blast)\.css(?:\?|$)/.test(href))e.setAttribute("href",href.split("?")[0]+"?v=20261228-brand")}});
   if(bookScript)rewriter.on("body",{element(e){e.append('<script src="/pbh-live.js?v=4" defer></script>',{html:true})}});
   return rewriter.transform(response);
 }

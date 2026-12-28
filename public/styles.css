@@ -670,3 +670,8 @@ body{background:var(--paper)}
 @media(max-width:720px){.author-inquiries .offer-grid{grid-template-columns:1fr}.campaign-heading .button-row{width:100%}}
 @media(max-width:480px){.logo-word{font-size:1.32rem}.site-header .wrap{gap:10px}.hero h1{font-size:clamp(2.7rem,12vw,3.3rem)}.hero .button-row{gap:8px}.hero .btn{padding:10px 12px;font-size:.82rem;min-height:43px}.hero-flow{height:248px}.flow-item{width:142px}.flow-caption{padding-inline:8px}.flow-title{font-size:1.22rem}.flow-hook{font-size:.95rem}.pick{grid-template-columns:96px minmax(0,1fr);gap:15px;padding:16px}.pick .hook{font-size:1rem}.campaign-strip .wrap{padding-block:18px}.campaign-books{font-size:.84rem}.campaign-heading .btn{font-size:.79rem;padding:8px 11px}.cover-card .cover{padding:5px}}
 @media print{.hero-flow-wrap{border:0;box-shadow:none}}
+
+/* Approved abstract page-turn logo. The wordmark remains separate. */
+.logo .brand-symbol{display:block;flex:none;width:38px;height:38px;object-fit:contain;max-width:none}
+.site-footer .brand-symbol{filter:brightness(0) invert(1)}
+@media(max-width:520px){.logo .brand-symbol{width:30px;height:30px}}
