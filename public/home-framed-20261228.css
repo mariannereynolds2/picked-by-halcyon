@@ -173,3 +173,69 @@
  .sketch-mobile-blast:hover{color:#fff;background:#442133}
  .sketch-mobile-blast strong{white-space:nowrap}
 }
+
+/* Reader membership overview and request form */
+.sketch-nav .plus-nav{color:#fff;background:#502537;padding:9px 12px;border:1px solid #502537;display:inline-flex;gap:6px;align-items:center}
+.sketch-nav .plus-nav:hover{background:#442133;color:#fff;text-decoration:none}
+.sketch-nav .plus-nav span{font-size:1.05rem;line-height:1}
+.sketch-home .sketch-intro{align-items:center}
+.reader-intro-copy{min-width:0}
+.sketch-home .reader-intro-copy h1{white-space:normal;font-size:clamp(2.7rem,4.3vw,3.65rem)}
+.sketch-home .reader-intro-copy p{margin:8px 0 0;max-width:48ch;font-size:.88rem;line-height:1.45}
+.reader-intro-copy p a{font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap}
+.reader-intro-copy p a:hover{text-decoration:underline}
+.reader-community{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:4px;flex:0 0 min(36%,390px);border-left:1px solid var(--rule);padding:5px 0 4px 25px;align-self:center}
+.reader-community>div{display:flex;flex-direction:column;gap:3px}
+.reader-community strong{font:500 clamp(1.8rem,3.1vw,2.85rem)/1 var(--serif);letter-spacing:-.035em;color:var(--accent)}
+.reader-community span{font-size:.75rem;font-weight:750;line-height:1.35}
+.reader-community p{grid-column:1/-1;font-size:.64rem;line-height:1.4;margin:4px 0 0;max-width:none;color:var(--ink-3)}
+.reader-membership{background:#f8f6f1;scroll-margin-top:20px}
+.member-heading{margin-bottom:24px}
+.membership-plans{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.15fr);gap:1px;background:#a9a29d;border:1px solid #a9a29d}
+.membership-plans article{padding:clamp(25px,3.4vw,45px);display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.membership-free{background:var(--sheet);color:var(--ink)}
+.membership-plus{background:#502537;color:#fff9f4}
+.membership-type{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin:0 0 13px}
+.membership-free .membership-type{color:var(--accent)}
+.membership-plus .membership-type{color:#f2dcd0}
+.membership-plans h3{font-size:clamp(2.3rem,4.4vw,4.15rem);font-weight:400;line-height:.98;letter-spacing:-.04em;margin:0 0 12px}
+.membership-plus h3{color:#fff9f4;display:flex;align-items:baseline;gap:.13em}
+.membership-plus h3 span:not(.membership-plus-sign){font-style:italic;color:#e9c9aa}
+.membership-plus-sign{font-family:var(--sans);font-size:.6em;font-weight:500;color:#e9c9aa;line-height:1}
+.membership-plans article>p:not(.membership-type){font-size:.9rem;line-height:1.55;max-width:50ch;margin:0 0 18px}
+.membership-benefits{list-style:none;display:grid;gap:0;margin:0 0 24px;padding:0;width:100%}
+.membership-benefits li{border-top:1px solid #a9a29d55;padding:11px 0 11px 23px;position:relative;font-size:.86rem;line-height:1.5}
+.membership-benefits li::before{content:"✓";position:absolute;left:0;top:11px;font-weight:750;color:var(--accent)}
+.membership-plus .membership-benefits li{border-color:#ffffff34}
+.membership-plus .membership-benefits li::before{color:#efcba9}
+.membership-button{margin-top:auto;display:inline-flex;justify-content:space-between;align-items:center;gap:20px;min-height:44px;padding:10px 15px;font-size:.84rem;font-weight:800;text-decoration:none}
+.membership-button-outline{border:1px solid var(--accent);color:var(--accent)}
+.membership-button-outline:hover{background:var(--accent);color:#fff}
+.membership-button-light{background:#fff8ea;color:#502537}
+.membership-button-light:hover{background:#ead4bf;color:#502537}
+.membership-request{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:28px;align-items:start;padding-top:28px;scroll-margin-top:20px}
+.membership-request h3{font-size:clamp(1.6rem,2.5vw,2.15rem);line-height:1.1}
+.membership-request>div p{font-size:.86rem;line-height:1.5;color:var(--ink-2);margin:8px 0 0;max-width:35ch}
+.sketch-home .membership-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:9px 12px;align-items:end}
+.membership-field{min-width:0;display:flex;flex-direction:column;gap:5px}
+.membership-field label{font-size:.72rem;font-weight:750;color:var(--ink)}
+.membership-field input{min-width:0;width:100%;height:44px;padding:10px;border:1px solid #9a9190;color:var(--ink);background:var(--sheet);font:500 .9rem var(--sans);border-radius:0}
+.membership-submit{height:44px;min-height:44px;border-radius:0;background:var(--accent);color:#fff;white-space:nowrap;padding:10px 13px;font-size:.8rem}
+.membership-submit:hover{color:#fff;background:#442133}
+.membership-note,.membership-form .form-note{grid-column:1/-1;margin:0;font-size:.72rem;line-height:1.5;color:var(--ink-2)}
+.membership-form .form-note:empty{display:none}
+#reader-newsletter{scroll-margin-top:15px}
+@media(min-width:1021px) and (max-width:1200px){.sketch-nav{gap:12px}.sketch-nav a{font-size:.77rem}.sketch-nav .sketch-nav-cta{padding-inline:12px}}
+@media(max-width:1020px){.reader-community{flex-basis:40%;padding-left:18px}.sketch-nav .plus-nav{margin-top:8px;justify-content:center}.membership-request{grid-template-columns:1fr;gap:18px}}
+@media(max-width:680px){
+ .reader-intro-copy p{max-width:none}
+ .reader-community{margin-top:20px;padding:13px 0 0;border:0;border-top:1px solid var(--rule);grid-template-columns:1fr 1fr;gap:7px 13px}
+ .reader-community strong{font-size:2.2rem}
+ .reader-community p{font-size:.7rem}
+ .membership-plans{grid-template-columns:1fr}
+ .membership-plans article{padding:22px}
+ .membership-plans h3{font-size:3rem}
+ .membership-request{padding-top:23px}
+ .sketch-home .membership-form{grid-template-columns:1fr;gap:12px}
+ .membership-submit{width:100%}
+}
