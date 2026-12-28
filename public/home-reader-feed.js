@@ -42,3 +42,13 @@
  window.addEventListener("pbh:catalog",regroup);
  if(window.PBH_ARCHIVE)regroup();
 })();
+
+/* Reveal the membership inquiry when a reader follows its direct link. */
+(() => {
+ const panel=document.querySelector("details#plus-request");
+ if(!panel)return;
+ const reveal=()=>{if(location.hash==="#plus-request")panel.open=true};
+ document.addEventListener("click",event=>{if(event.target.closest('a[href="#plus-request"]'))panel.open=true});
+ window.addEventListener("hashchange",reveal);
+ reveal();
+})();

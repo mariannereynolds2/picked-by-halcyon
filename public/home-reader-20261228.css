@@ -218,3 +218,116 @@
  .reader-help-grid{grid-template-columns:1fr;gap:13px}
 }
 @media(prefers-reduced-motion:reduce){.reader-home *{transition:none!important}}
+
+/* Compact reader-first masthead: centered canvas, two tiers and a concise author promotion. */
+.compact-home .site-header{border-bottom:0;background:#fcfaf6;border-top:3px solid var(--accent)}
+.compact-home .site-header .wrap{width:min(940px,calc(100% - 32px));max-width:none;height:52px;padding:0 15px;background:#fffdf9;border:1px solid #e2ded5;border-top:0;box-shadow:0 3px 13px #3d343310;gap:16px}
+.compact-home .logo{gap:8px}
+.compact-home .logo-word{font-size:1.28rem}
+.compact-home .brand-symbol{width:34px;height:34px}
+.compact-home .reader-nav{gap:14px}
+.compact-home .reader-nav a{font-size:.74rem}
+.compact-home .reader-nav .plus-nav,.compact-home .reader-nav .reader-nav-cta{padding:7px 9px}
+.compact-home .reader-shell{width:min(900px,calc(100% - 40px))}
+.compact-home .compact-hero-shell{width:min(840px,calc(100% - 40px));padding:25px 0 39px}
+.compact-hero-heading{padding:0 0 15px}
+.compact-home .compact-hero-heading h1{font-size:clamp(2.15rem,3.5vw,2.9rem);font-weight:500;max-width:none;letter-spacing:-.035em;line-height:1.05;margin:0 0 8px}
+.compact-hero-heading p{font-size:.88rem;line-height:1.5;color:var(--ink-2);margin:0}
+.compact-home .reader-hero-grid{display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);gap:32px;padding:0;align-items:center}
+.compact-home .reader-hero-copy{min-width:0}
+.compact-join{padding:17px 19px 14px;background:#fff;border:1px solid #ded8ce;border-top:3px solid var(--accent);box-shadow:0 5px 16px #30272712;scroll-margin-top:24px}
+.compact-join h2{font-size:1.6rem;font-weight:500;line-height:1.1;letter-spacing:-.02em;color:var(--accent);margin:0 0 7px}
+.compact-join>p{font-size:.8rem;color:var(--ink-2);line-height:1.45;margin:0 0 12px}
+.compact-home .compact-join .signup{gap:6px}
+.compact-home .compact-join .signup label{font-size:.71rem}
+.compact-home .compact-join .signup input,.compact-home .compact-join .signup button{height:37px;min-height:37px;font-size:.78rem}
+.compact-home .compact-join .signup button{padding:8px 12px}
+.compact-plus-link{border-top:1px solid var(--rule);margin-top:12px;padding-top:9px;display:flex;flex-direction:column;gap:1px;font-size:.73rem;line-height:1.5;color:var(--ink-2)}
+.compact-plus-link a{color:var(--accent);font-size:.76rem;font-weight:800;text-decoration:none}
+.compact-plus-link a:hover{text-decoration:underline}
+.compact-hero-bottom{margin-top:12px}
+.compact-home .reader-button{min-height:36px;padding:7px 12px;font-size:.76rem;gap:12px}
+.compact-home .reader-community{margin-top:15px;padding-top:10px;gap:3px 15px;max-width:360px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact-home .reader-community strong{font-size:1.75rem;letter-spacing:-.025em}
+.compact-home .reader-community span{font-size:.68rem}
+.compact-home .reader-community p{font-size:.62rem;margin-top:3px}
+.compact-home .reader-hero-image{border:0;border-radius:2px;align-self:center}
+.compact-home .reader-hero-image img{width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}
+.compact-home .compact-community-zone{background:#617a6d;padding:0 20px 26px;border:0;display:flow-root;scroll-margin-top:20px}
+.compact-home .compact-community{width:min(100%,760px);max-width:none;margin:-17px auto 0;padding:20px 28px 17px;border:1px solid #c8d2c8;border-top:3px solid #b1c3ab;box-shadow:0 6px 18px #263e3020;position:relative;background:#fff}
+.compact-home .compact-community>h2{text-align:center;font-size:1.8rem;font-weight:500;color:var(--sage-deep);margin:0 0 17px;letter-spacing:-.024em}
+.compact-home .reader-membership-columns{grid-template-columns:1fr 1fr;gap:20px}
+.compact-home .reader-membership-columns>.reader-plus{border:0;padding:0}
+.compact-home .reader-membership-columns>article{padding-top:0}
+.compact-home .compact-author-side{border-left:1px solid var(--rule);padding-left:20px}
+.compact-home .reader-plan-label{font-size:.63rem;color:var(--accent);margin:0 0 5px;line-height:1.4}
+.compact-home .reader-membership-columns h3{font-size:1.55rem;letter-spacing:-.025em;line-height:1.12;margin:0 0 9px}
+.compact-home .reader-membership-columns>article>p:not(.reader-plan-label){font-size:.77rem;line-height:1.55;margin:0 0 8px}
+.compact-home .reader-benefits{gap:5px;margin:0 0 11px}
+.compact-home .reader-benefits li{font-size:.77rem;padding-left:16px;line-height:1.42}
+.compact-blast-price{margin:3px 0 8px;display:flex;align-items:baseline;gap:5px}
+.compact-blast-price strong{font:500 1.85rem/1 var(--serif);color:var(--accent);letter-spacing:-.02em}
+.compact-blast-price span{font-size:.67rem;color:var(--ink-2)}
+.compact-blast-actions{display:flex;flex-wrap:wrap;gap:7px 10px;align-items:center}
+.compact-previous-link{font-size:.68rem;font-weight:750;color:var(--accent);text-decoration:none}
+.compact-previous-link:hover{text-decoration:underline}
+.compact-author-side small{display:block;font-size:.61rem;line-height:1.35;color:var(--ink-3);margin-top:5px}
+.compact-inquiry{border-top:1px solid var(--rule);margin-top:14px;padding-top:10px;scroll-margin-top:15px}
+.compact-inquiry>summary{font-size:.75rem;font-weight:750;cursor:pointer;color:var(--accent);line-height:1.45}
+.compact-home .compact-inquiry .reader-inquiry{margin-top:13px;border-top:0;padding-top:0;gap:16px}
+.compact-home .reader-inquiry h3{font-size:1.2rem}
+.compact-home .reader-inquiry>div p{font-size:.71rem}
+.compact-home .reader-library{padding-top:24px;padding-bottom:30px;background-image:linear-gradient(125deg,#dce6dbe8,#f4efe5ed),url('/images/picked-reading-hero.webp')}
+.compact-home .reader-feed{width:min(100%,740px);padding:24px 30px}
+.compact-home .reader-feed-head{padding-bottom:17px}
+.compact-home .reader-feed-head h2{font-size:2.2rem;margin-bottom:5px}
+.compact-home .reader-feed-head p{font-size:.82rem}
+.compact-home .reader-list-section{margin-top:18px}
+.compact-home .reader-section-heading{padding:8px 11px}
+.compact-home .reader-section-heading h2{font-size:1.23rem}
+.compact-home .reader-feed .pick,.compact-home .reader-feed .edition-book,.compact-home .reader-feed .cover-card{grid-template-columns:94px minmax(0,1fr);column-gap:16px;padding:12px 1px 13px}
+.compact-home .reader-feed .pick-cover,.compact-home .reader-feed .edition-cover,.compact-home .reader-feed .cover-card .cover{height:136px}
+.compact-home .reader-feed .pick h3,.compact-home .reader-feed .edition-book h3,.compact-home .reader-feed .cover-card h3,.compact-home .reader-feed .cover-card h4{font-size:1.26rem}
+.compact-home .reader-feed .pick .hook,.compact-home .reader-feed .archive-hook,.compact-home .reader-feed .edition-hook{font-size:.83rem}
+.compact-home .reader-dir,.compact-home .reader-directory{padding:25px 0}
+.compact-home .reader-directory-head h2{font-size:2.05rem}
+.compact-home .site-footer .wrap{max-width:980px}
+@media (min-width:961px){
+ .compact-home .nav-toggle,.compact-home .reader-mobile-blast{display:none}
+ .compact-home .reader-nav{display:flex;position:static;flex-direction:row;align-items:center;border:0;padding:0;gap:14px;background:transparent}
+ .compact-home .reader-nav a{border-bottom:0;padding:0}
+ .compact-home .reader-nav .plus-nav,.compact-home .reader-nav .reader-nav-cta{margin:0;padding:7px 9px}
+}
+@media (max-width:960px){
+ .compact-home .site-header .wrap{width:100%;box-shadow:none;border:0;padding:0 20px}
+ .compact-home .reader-nav{top:52px;gap:0}
+ .compact-home .reader-nav a{font-size:.83rem}
+ .compact-home .reader-nav .plus-nav,.compact-home .reader-nav .reader-nav-cta{margin-top:8px;padding:9px 12px}
+ .compact-home .compact-hero-shell{padding-top:22px}
+ .compact-home .reader-hero-grid{gap:24px}
+}
+@media (max-width:620px){
+ .compact-home .site-header .wrap{padding:0 14px;height:54px}
+ .compact-home .reader-nav{top:54px}
+ .compact-home .logo-word{font-size:1.18rem}
+ .compact-home .brand-symbol{width:30px;height:30px}
+ .compact-home .reader-shell,.compact-home .compact-hero-shell{width:calc(100% - 30px)}
+ .compact-home .compact-hero-shell{padding:23px 0 28px}
+ .compact-home .compact-hero-heading h1{font-size:2.22rem}
+ .compact-hero-heading p{font-size:.83rem}
+ .compact-home .reader-hero-grid{grid-template-columns:1fr;gap:18px}
+ .compact-home .reader-hero-image img{aspect-ratio:3/2}
+ .compact-home .reader-community{max-width:none}
+ .compact-home .compact-community-zone{padding:0 12px 17px}
+ .compact-home .compact-community{margin:-9px auto 0;padding:18px 16px 14px}
+ .compact-home .reader-membership-columns{grid-template-columns:1fr;gap:17px}
+ .compact-home .compact-author-side{border-left:0;border-top:1px solid var(--rule);padding:16px 0 0}
+ .compact-home .reader-membership-columns h3{font-size:1.55rem}
+ .compact-home .reader-library{background-image:none;padding:18px 9px 23px}
+ .compact-home .reader-feed{padding:19px 13px}
+ .compact-home .reader-feed-head h2{font-size:1.95rem}
+ .compact-home .reader-feed .pick,.compact-home .reader-feed .edition-book,.compact-home .reader-feed .cover-card{grid-template-columns:78px minmax(0,1fr);column-gap:12px;padding:12px 0}
+ .compact-home .reader-feed .pick-cover,.compact-home .reader-feed .edition-cover,.compact-home .reader-feed .cover-card .cover{height:113px}
+ .compact-home .reader-feed .pick h3,.compact-home .reader-feed .edition-book h3,.compact-home .reader-feed .cover-card h3,.compact-home .reader-feed .cover-card h4{font-size:1.15rem}
+ .compact-home .reader-feed .pick .hook,.compact-home .reader-feed .archive-hook,.compact-home .reader-feed .edition-hook{font-size:.78rem}
+}
