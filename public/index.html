@@ -375,6 +375,43 @@
   .compact-home .compact-hero-heading h1#home-title{font-size:clamp(27px,7vw,34px);white-space:normal}
 }
 
+
+/* The reading photograph belongs to the canvas, not a separate card. */
+.compact-home .compact-hero {
+  position:relative; overflow:hidden; isolation:isolate; background:#fcfaf6;
+}
+.compact-home .compact-hero-shell{
+  width:min(940px,calc(100% - 40px)); position:relative; isolation:isolate;
+  padding:24px 34px 32px; box-sizing:border-box;
+}
+.compact-home .compact-hero-shell::before{
+  content:""; position:absolute; inset:0 -34px 0 30%; z-index:-1; pointer-events:none;
+  background:url('/images/picked-reading-hero.webp') center 62% / cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 27%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 14%,#000 84%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent 0%,#000 27%,#000 82%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 14%,#000 84%,transparent 100%);
+  mask-composite:intersect;
+}
+.compact-home .compact-hero-heading,.compact-home .reader-hero-grid{position:relative;z-index:1;}
+.compact-home .reader-hero-grid{display:block;max-width:365px;}
+.compact-home .compact-join{background:#fffdfa;box-shadow:0 3px 12px #49382b0e;}
+.compact-home .reader-community{max-width:none}
+@media(min-width:961px){
+  .compact-home .compact-hero-shell{min-height:415px;padding-top:22px;padding-bottom:36px;}
+}
+@media(max-width:960px){
+  .compact-home .compact-hero-shell{padding-inline:8px;}
+  .compact-home .compact-hero-shell::before{inset:0 -20px 0 37%;background-position:58% center}
+  .compact-home .reader-hero-grid{max-width:345px}
+}
+@media(max-width:620px){
+  .compact-home .compact-hero-shell{padding:24px 0 28px;}
+  .compact-home .compact-hero-shell::before{inset:0 -15px 0 0;background-position:center bottom;background-size:auto 86%;opacity:.31;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 42%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent 0%,#000 42%,#000 85%,transparent)}
+  .compact-home .reader-hero-grid{max-width:none}
+  .compact-home .compact-join{background:#fffdfaf5}
+  .compact-home .reader-community{padding:9px 8px 4px;background:#fcfaf6d9}
+}
+
 </style></head>
 
 
@@ -401,7 +438,7 @@
       <p>Plus readers are included in the subscriber total.</p>
     </div>
    </div>
-   <div class="reader-hero-image"><img src="/images/picked-reading-hero.webp" alt="An e-reader resting on clothbound books beside an open paperback" width="1100" height="733" fetchpriority="high"></div>
+   
   </div>
  </div>
 </section>
