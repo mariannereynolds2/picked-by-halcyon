@@ -43,6 +43,17 @@ body:not(.compact-home) .edition .collection .story{border-radius:4px}
 body:not(.compact-home) .spotlight .imprint{padding:19px 5%}
 body:not(.compact-home) .spotlight .feature-intro{padding-top:26px}
 body:not(.compact-home) .spotlight .feature-intro h2{font-size:clamp(1.85rem,3.4vw,2.5rem)}
+
+body:not(.compact-home) .edition .winter p:not(.kicker){color:#f5e9dc}
+body:not(.compact-home) .blast .intro{padding:26px 0 0}
+body:not(.compact-home) .blast .intro h1{font-size:clamp(2.1rem,3.5vw,2.8rem);line-height:1.12;margin:9px 0 10px}
+body:not(.compact-home) .blast .intro p{margin-bottom:17px}
+body:not(.compact-home) .blast .registration{margin:22px auto 40px;border-radius:5px}
+body:not(.compact-home) .registration .package,body:not(.compact-home) .registration .entry{padding:clamp(19px,3vw,30px)}
+body:not(.compact-home) .registration .package h2{font-size:2.4rem}
+body:not(.compact-home) .registration .entry h2{font-size:1.85rem}
+body:not(.compact-home) .blast .showcase,body:not(.compact-home) .blast .mailer{border-radius:5px}
+
 body:not(.compact-home) .site-footer{background:#3d3433;color:#e9e1da;padding:30px 0 22px;font-size:.8rem}
 body:not(.compact-home) .site-footer .wrap{max-width:980px}
 body:not(.compact-home) .site-footer .top{gap:25px;padding-bottom:24px}
