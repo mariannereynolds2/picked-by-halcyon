@@ -331,3 +331,33 @@
  .compact-home .reader-feed .pick h3,.compact-home .reader-feed .edition-book h3,.compact-home .reader-feed .cover-card h3,.compact-home .reader-feed .cover-card h4{font-size:1.15rem}
  .compact-home .reader-feed .pick .hook,.compact-home .reader-feed .archive-hook,.compact-home .reader-feed .edition-hook{font-size:.78rem}
 }
+
+/* Desktop spacing keeps the book catalogue within easy reach. */
+@media(min-width:961px){
+ .compact-home .compact-hero-shell{padding:16px 0 26px}
+ .compact-hero-heading{padding-bottom:10px}
+ .compact-home .compact-hero-heading h1{font-size:2.65rem;margin-bottom:4px}
+ .compact-join{padding:12px 15px 10px}
+ .compact-join h2{font-size:1.48rem;margin-bottom:5px}
+ .compact-join>p{margin-bottom:7px}
+ .compact-home .compact-join .signup{gap:4px}
+ .compact-home .compact-join .signup input,.compact-home .compact-join .signup button{height:33px;min-height:33px}
+ .compact-plus-link{margin-top:7px;padding-top:6px;flex-direction:row;flex-wrap:wrap;column-gap:6px}
+ .compact-hero-bottom{margin-top:8px}
+ .compact-home .reader-button{min-height:32px;padding:6px 10px}
+ .compact-home .reader-community{margin-top:9px;padding-top:7px;gap:2px 12px}
+ .compact-home .reader-community>div{gap:1px}
+ .compact-home .reader-community strong{font-size:1.5rem}
+ .compact-home .reader-community p{margin:0}
+ .compact-home .compact-community-zone{padding-bottom:18px}
+ .compact-home .compact-community{padding:14px 24px 12px}
+ .compact-home .compact-community>h2{font-size:1.6rem;margin-bottom:10px}
+ .compact-home .reader-membership-columns h3{margin-bottom:6px;font-size:1.43rem}
+ .compact-home .reader-benefits{gap:3px;margin-bottom:8px}
+ .compact-home .reader-membership-columns>article>p:not(.reader-plan-label){margin-bottom:5px}
+ .compact-blast-price{margin:1px 0 5px}
+ .compact-blast-price strong{font-size:1.65rem}
+ .compact-inquiry{margin-top:9px;padding-top:6px}
+ .compact-home .reader-library{padding-top:18px}
+ .compact-home .reader-feed{padding-top:19px}
+}
