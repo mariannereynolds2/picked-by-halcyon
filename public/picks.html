@@ -79,7 +79,10 @@
     let genres=book.genres;
     if(typeof genres==="string"){try{genres=JSON.parse(genres)}catch(_){genres=[]}}
     if(!Array.isArray(genres))genres=[];
-    const feature=safe(book.feature),href=feature||safe(book.amazon),external=!feature;
+    const value=safe(book.feature);
+    let feature=value;
+    if(value){try{const u=new URL(value,location.origin);if(u.origin===location.origin&&/^\/books\/[a-z0-9-]+\.html$/i.test(u.pathname))feature=u.pathname.replace(/\.html$/i,"")+u.search+u.hash}catch(_){}}
+    const href=feature||safe(book.amazon),external=!feature;
     const hook=book.hook||fallbackHooks.get(key(title,author))||"";
     const row=element("article","directory-book");
     row.dataset.catalogId=String(book.id||"");

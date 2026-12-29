@@ -95,12 +95,15 @@ export async function onRequest({request,env,next,waitUntil}){
   const ua=(request.headers.get("user-agent")||"").toLowerCase();
   let bookScript=false;
   try{
-    if(response.status===200&&env.PBH_DB&&/\/$|\.html$/.test(path)&&!/bot|crawl|spider|headless|preview|monitor|facebookexternalhit|whatsapp|googleother/.test(ua)){
-      waitUntil(env.PBH_DB.prepare("INSERT INTO pbh_visits(date,path,views) VALUES(date('now'),?,1) ON CONFLICT(date,path) DO UPDATE SET views=views+1").bind(path.slice(0,160)).run().catch(e=>console.error("Analytics write failed",e)));
-      if(path.startsWith("/books/")&&path.endsWith(".html")){
-        const record=await env.PBH_DB.prepare("SELECT status FROM pbh_books WHERE feature=? LIMIT 1").bind(path).first();
+    if(response.status===200&&env.PBH_DB){
+      const clean=publicPath(path);
+      if(/^\/books\/[a-z0-9-]+$/i.test(clean)){
+        const record=await env.PBH_DB.prepare("SELECT status FROM pbh_books WHERE feature IN (?,?) LIMIT 1").bind(clean,clean+".html").first();
         if(record?.status==="draft")return new Response("This book page is not currently published.",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
         bookScript=true;
+      }
+      if((!/\.[^/]+$/.test(path)||path.endsWith(".html"))&&!/bot|crawl|spider|headless|preview|monitor|facebookexternalhit|whatsapp|googleother/.test(ua)){
+        waitUntil(env.PBH_DB.prepare("INSERT INTO pbh_visits(date,path,views) VALUES(date('now'),?,1) ON CONFLICT(date,path) DO UPDATE SET views=views+1").bind(clean.slice(0,160)).run().catch(e=>console.error("Analytics write failed",e)));
       }
     }
   }catch(e){console.error("Analytics middleware",e)}
