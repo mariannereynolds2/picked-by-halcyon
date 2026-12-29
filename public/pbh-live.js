@@ -9,7 +9,9 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const safe = s => { const v = String(s || ""); return (v.startsWith("/") && !v.startsWith("//")) || /^https:\/\//i.test(v) ? esc(v) : ""; };
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
-  const link = b => safe(b.feature) || safe(b.amazon) || "#";
+  const featureUrl = value => { const v = String(value || ""); try { const u = new URL(v, location.origin); if (u.origin === location.origin && /^\/books\/[a-z0-9-]+\.html$/i.test(u.pathname)) return safe(u.pathname.replace(/\.html$/, "") + u.search + u.hash); } catch (_) {} return safe(v); };
+  const featureKey = value => { try { return new URL(value, location.origin).pathname.replace(/\.html$/, "").replace(/\/$/, ""); } catch (_) { return ""; } };
+  const link = b => featureUrl(b.feature) || safe(b.amazon) || "#";
   const ext = h => /^https?:/i.test(h) ? ' target="_blank" rel="noopener noreferrer"' : "";
   const sentence = t => { t = String(t || "").trim(); if (t && t === t.toUpperCase()) { t = t.toLowerCase(); t = t[0].toUpperCase() + t.slice(1); t = t.replace(/\bya\b/gi, "YA"); } return t; };
   const fmtDate = d => { const x = new Date(d + "T12:00:00Z"); return isNaN(x) ? "" : x.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); };
@@ -82,7 +84,7 @@
         const list = bk.slice(0, 2).join(" and ") + (bk.length > 2 ? " and " + (bk.length - 2) + " more" : "");
         const media = p ? image(p, "Portrait of " + a.name, initials(a.name), "avatar", 'width="64" height="64"') : '<span class="initials" aria-hidden="true">' + esc(initials(a.name)) + '</span>';
         const inner = media + '<div><h3>' + esc(a.name) + '</h3><p>' + esc(list) + '</p></div>', s = esc((a.name + " " + bk.join(" ")).toLowerCase());
-        return safe(a.feature) ? '<a class="author-card" href="' + safe(a.feature) + '#author" data-search="' + s + '">' + inner + '</a>' : '<article class="author-card" data-search="' + s + '">' + inner + '</article>';
+        return safe(a.feature) ? '<a class="author-card" href="' + featureUrl(a.feature) + '#author" data-search="' + s + '">' + inner + '</a>' : '<article class="author-card" data-search="' + s + '">' + inner + '</article>';
       }).join("");
     }
 
@@ -112,7 +114,7 @@
 
     /* Book feature pages: keep the headline facts in step with edits made in the admin. */
     if (location.pathname.startsWith("/books/")) {
-      const sel = all.find(b => b.feature && new URL(b.feature, location.origin).pathname === location.pathname);
+      const sel = all.find(b => b.feature && featureKey(b.feature) === featureKey(location.pathname));
       if (sel) {
         const t = $("[data-book-title]"); if (t && sel.title) t.textContent = sel.title;
         const h = $("[data-book-hook]"); if (h && sel.hook) h.textContent = sel.hook;
