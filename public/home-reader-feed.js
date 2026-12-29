@@ -3,7 +3,7 @@
  "use strict";
  const roots=[...document.querySelectorAll("[data-recent-rail],[data-reader-extra]")];
  if(!roots.length)return;
- const key=url=>{try{return new URL(url,location.origin).pathname.replace(/\/$/,"")}catch{return String(url||"")}};
+ const key=url=>{try{return new URL(url,location.origin).pathname.replace(/\.html$/,"").replace(/\/$/,"")}catch{return String(url||"")}};
  const saved=new Map();
  roots.forEach(root=>root.querySelectorAll(".cover-card").forEach(card=>{
   const p=card.querySelector(".archive-hook");

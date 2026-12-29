@@ -1,64 +1,57 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/picks.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/genres.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/authors.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/about.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/submit.html</loc>
-  </url>
-    <url>
-    <loc>https://picked.halcyonliterary.com/books/blood-stone-scotland.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/books/silent-code.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/books/kenya-safari.html</loc>
-  </url>
-
-  <url>
-    <loc>https://picked.halcyonliterary.com/books/florists-guide-to-homicide.html</loc>
-  </url>
-<url><loc>https://picked.halcyonliterary.com/books/thresholds.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/haunting-skies.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/tale-of-two-ends.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/courageous-christians.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/memoir-biography.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/fantasy.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/faith-spirituality.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/nonfiction.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/horror-science-fiction.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/mystery-thriller.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/romance.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/historical-fiction.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/young-adult.html</loc></url><url><loc>https://picked.halcyonliterary.com/genres/literary-fiction.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/girl-from-chapel-hill.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/flat-earth-machine.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/space-junker.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/control.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/the-spy-keeper-of-marseille.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/the-isles-of-the-gods.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/the-cold-shore.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/twice-the-family.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/the-love-plot.html</loc><lastmod>2026-10-06</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/the-arrangement.html</loc><lastmod>2026-10-06</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/broken-souls-and-bones.html</loc><lastmod>2026-10-06</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/i-am-yours.html</loc><lastmod>2026-10-06</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/amethysts-alchemy.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/ready-or-not.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/the-secretary.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/fat-dogs-french-estates-part-1.html</loc></url><url><loc>https://picked.halcyonliterary.com/books/falling-like-snow.html</loc><lastmod>2026-10-17</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/please-enjoy-your-stay.html</loc><lastmod>2026-10-17</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/the-slantwise-histories.html</loc><lastmod>2026-10-17</lastmod></url>
-<url><loc>https://picked.halcyonliterary.com/books/stellar-smoke.html</loc><lastmod>2026-10-17</lastmod></url>  <url>
-    <loc>https://picked.halcyonliterary.com/fr/</loc>
-  </url>
-  <url>
-    <loc>https://picked.halcyonliterary.com/standards.html</loc>
-  </url>
-  <url>
-    <loc>https://picked.halcyonliterary.com/share.html</loc>
-  </url>
-  <url>
-    <loc>https://picked.halcyonliterary.com/privacy.html</loc>
-  </url>
-  <url>
-    <loc>https://picked.halcyonliterary.com/terms.html</loc>
-  </url>
+  <url><loc>https://picked.halcyonliterary.com/</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/picks</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/authors</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/about</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/submit</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/blood-stone-scotland</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/silent-code</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/kenya-safari</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/florists-guide-to-homicide</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/thresholds</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/haunting-skies</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/tale-of-two-ends</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/courageous-christians</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/memoir-biography</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/fantasy</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/faith-spirituality</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/nonfiction</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/horror-science-fiction</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/mystery-thriller</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/romance</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/historical-fiction</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/young-adult</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/genres/literary-fiction</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/girl-from-chapel-hill</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/flat-earth-machine</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/space-junker</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/control</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-spy-keeper-of-marseille</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-isles-of-the-gods</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-cold-shore</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/twice-the-family</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-love-plot</loc><lastmod>2026-10-06</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-arrangement</loc><lastmod>2026-10-06</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/broken-souls-and-bones</loc><lastmod>2026-10-06</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/i-am-yours</loc><lastmod>2026-10-06</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/amethysts-alchemy</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/ready-or-not</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-secretary</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/fat-dogs-french-estates-part-1</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/falling-like-snow</loc><lastmod>2026-10-17</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/please-enjoy-your-stay</loc><lastmod>2026-10-17</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-slantwise-histories</loc><lastmod>2026-10-17</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/books/stellar-smoke</loc><lastmod>2026-10-17</lastmod></url>
+  <url><loc>https://picked.halcyonliterary.com/fr/</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/standards</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/share</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/privacy</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/terms</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/between-the-avalanche-and-the-ashes</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/harbinger-the-prophets-game</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/meditation-time</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/books/the-generals-wife</loc></url>
+  <url><loc>https://picked.halcyonliterary.com/book-blast-2026</loc></url>
 </urlset>
