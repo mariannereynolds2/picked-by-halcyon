@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import {readFileSync,existsSync} from "node:fs";
+import vm from "node:vm";
+const repo=new URL("../../",import.meta.url);
+const catalog=JSON.parse(readFileSync(new URL("public/redesign/catalog.json",repo),"utf8"));
+const main=readFileSync(new URL("public/redesign/redesign.js",repo),"utf8");
+const pages=readFileSync(new URL("public/redesign/reader-pages.js",repo),"utf8");
+const getFn=(name)=>main.split("function "+name+"(")[1].split("\n")[0];
+const funcs=["isHiddenGem","isFeaturedBook","blastFirst","hiddenBooks"].map(n=>"function "+n+"("+getFn(n)).join("\n");
+const ctx=vm.createContext({data:catalog});
+vm.runInContext(funcs,ctx);
+const hidden=vm.runInContext("hiddenBooks()",ctx),blast=catalog.books.filter(b=>b.blastSlug);
+assert.equal(blast.length,7);
+assert.equal(hidden.slice(0,7).every(b=>b.blastSlug),true);
+assert(hidden.length>30);
+assert.equal(new Set(catalog.books.map(b=>b.id)).size,catalog.books.length);
+assert.equal(new Set(catalog.authors.map(a=>a.id)).size,catalog.authors.length);
+assert.equal(blast.find(b=>b.title==="Kenya Safari").id,"legacy-018");
+assert.equal(blast.find(b=>b.title==="Tale of Two Ends").id,"legacy-016");
+const expected=new Map([["jade-christy",["Fantasy","Romance"]],["jim-walker",["Nonfiction"]],["jenna-hendricks",["Romance"]],["edward-krauss",["Horror & Science Fiction"]],["solomon-accountant",["Historical Fiction","Romance"]],["story-bad",["Mystery & Thriller","Romance"]],["tale-two-ends",["Literary Fiction","Romance"]]]);
+for(const b of blast){
+ assert.deepEqual(b.genres,expected.get(b.blastSlug));
+ const page=new URL("public/redesign/content/blast-"+b.blastSlug+".json",repo);
+ assert(existsSync(page));
+ const doc=JSON.parse(readFileSync(page,"utf8"));
+ assert(doc.html.includes('src="'+b.image+'"'),b.title+" approved cover");
+ assert(doc.html.includes(b.amazon),b.title+" approved purchase link");
+ assert(catalog.authors.find(a=>a.name===b.author&&a.books.includes(b.title)));
+}
+assert(main.includes('case "for-authors":forAuthorsPage()'));
+const directory=pages.split("function blastDirectory(){")[1].split("function authorHomePanel()")[0];
+assert(directory.includes("blastLink(b.blastSlug)"));
+assert(directory.includes("cover(b)"));
+assert(!directory.includes("<button"));
+assert(!directory.includes("b.genres"));
+assert(directory.includes("aria-label"));
+assert(pages.includes('campaign:"upcoming"'));
+console.log("Book Blast catalog tests passed:",blast.length,"published titles,",hidden.length,"Hidden Gems,",catalog.books.length,"unique books,",catalog.authors.length,"authors. All approved links and covers preserved.");

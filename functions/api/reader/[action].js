@@ -115,11 +115,12 @@ async function editorialRequest(db,env,req,b,kind){
  const email=emailValue(b.email),name=str(b.name,160),title=str(b.title,230),listing=str(b.listing,600),pitch=str(b.pitch,1800),subject=str(b.subject,250),message=str(b.message,6000);
  if(!validEmail(email)||(kind!=="letter"&&!name)||(kind==="contact"&&!message)||(kind==="blast"&&(!title||b.fee!==true||listing&&!/^https?:\/\//i.test(listing))))return err("Please check the required fields.");
  if(!await attempt(db,req,email,"editorial-"+kind,5,40))return err("Too many requests. Please try again later.",429);
- const requestKey=kind==="blast"?title.toLowerCase():kind==="contact"?crypto.randomUUID():"",details=kind==="blast"?{title,listing,pitch,feeAcknowledged:true}:kind==="plus"?{request:"Picked Plus membership details"}:kind==="contact"?{subject,message}:{request:"Reader newsletter subscription"};
+ const campaign=b.campaign==="upcoming"?"Upcoming Book Blast":"January 1 Book Blast";
+ const requestKey=kind==="blast"?title.toLowerCase()+(b.campaign==="upcoming"?"|upcoming":""):kind==="contact"?crypto.randomUUID():"",details=kind==="blast"?{title,listing,pitch,campaign,feeAcknowledged:true}:kind==="plus"?{request:"Picked Plus membership details"}:kind==="contact"?{subject,message}:{request:"Reader newsletter subscription"};
  const id=crypto.randomUUID(),ins=await db.prepare("INSERT OR IGNORE INTO reader_editorial_requests(id,kind,email,name,request_key,details,created_at) VALUES(?,?,?,?,?,?,?)").bind(id,kind,email,name,requestKey,JSON.stringify(details),Date.now()).run();
  if(ins.meta.changes){
    try{
-    const subject=kind==="plus"?"Picked Plus membership inquiry":kind==="blast"?"New Year Book Blast registration":kind==="contact"?"New Picked by Halcyon message":"New reader newsletter signup";
+    const subject=kind==="plus"?"Picked Plus membership inquiry":kind==="blast"?(b.campaign==="upcoming"?"Upcoming Book Blast submission":"New Year Book Blast registration"):kind==="contact"?"New Picked by Halcyon message":"New reader newsletter signup";
     await sendReaderMail(env,EDITORIAL_INBOX,subject,"Redesign preview request\nName: "+(name||"Not provided")+"\nEmail: "+email+"\n"+Object.entries(details).map(([k,v])=>k+": "+v).join("\n"),email);
     await db.prepare("UPDATE reader_editorial_requests SET notice_sent=1 WHERE id=?").bind(id).run();
    }catch(e){console.error("Editorial request stored; notification not sent",kind);}

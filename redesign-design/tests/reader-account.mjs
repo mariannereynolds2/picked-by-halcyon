@@ -10,6 +10,7 @@ sql.exec(readFileSync(new URL("../reader-community-schema.sql",import.meta.url),
 sql.exec(readFileSync(new URL("../reader-social-profile-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-connections-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-club-and-inquiry-schema.sql",import.meta.url),"utf8"));
+sql.exec(readFileSync(new URL("../reader-book-blast-catalog.sql",import.meta.url),"utf8"));
 const prepare=(query,args=[])=>{
  const st=sql.prepare(query);
  return {bind:(...v)=>prepare(query,v),first:async()=>st.get(...args)||null,run:async()=>({meta:{changes:Number(st.run(...args).changes)}}),all:async()=>({results:st.all(...args)})};
@@ -231,6 +232,16 @@ assert.equal((await req("plus-inquiry",inquiry)).status,200);
 assert.equal(sql.prepare("SELECT count(*) AS n FROM reader_editorial_requests WHERE kind='plus' AND notice_sent=1").get().n,1);
 assert.equal((await req("blast-inquiry",{...inquiry,title:"Local test",fee:false})).status,400);
 assert.equal((await req("blast-inquiry",{...inquiry,title:"Local test",fee:true})).status,200);
+assert.equal((await req("blast-inquiry",{...inquiry,title:"Local test",fee:true,campaign:"upcoming"})).status,200);
+assert.equal(lastEmail.subject,"Upcoming Book Blast submission");
+const upcoming=sql.prepare("SELECT details FROM reader_editorial_requests WHERE request_key=?").get("local test|upcoming");
+assert.equal(JSON.parse(upcoming.details).campaign,"Upcoming Book Blast");
+assert.equal((await req("blast-inquiry",{...inquiry,title:"Local test",fee:true,campaign:"upcoming"})).status,200);
+assert.equal(sql.prepare("SELECT count(*) AS n FROM reader_editorial_requests WHERE request_key=?").get("local test|upcoming").n,1);
+assert.equal((await req("community-rate",{id:"blast-immortals-lie",rating:4},c1)).status,200);
+assert.equal((await req("book",{id:"blast-christmas-key",shelf:"want"},c1)).status,200);
+assert.equal((await req("follow",{id:"blast-author-jenna-hendricks",follow:true},c1)).status,200);
+
 assert.equal((await req("showcase-author-news",{author:"jenna-hendricks",op:"join",email:"reader@example.invalid",consent:false})).status,400);
 assert.equal((await req("showcase-author-news",{author:"jenna-hendricks",op:"join",email:"reader@example.invalid",consent:true})).status,200);
 const newsToken=lastEmail.text.match(/#confirm=([a-f0-9]{64})/)[1];

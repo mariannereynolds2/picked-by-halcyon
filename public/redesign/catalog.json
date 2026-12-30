@@ -546,21 +546,24 @@
         "Literary Fiction",
         "Romance"
       ],
-      "image": "/images/latest/tale-of-two-ends.jpg",
-      "amazon": "https://www.amazon.com/Tale-Two-Ends-Edward-Krauss/dp/097421616X",
+      "image": "/tale-two-ends.webp",
+      "amazon": "https://www.amazon.com/Tale-Two-Ends-Edward-Krauss-ebook/dp/B0DTR2Z79R",
       "feature": "/books/tale-of-two-ends.html",
-      "photo": "",
-      "tag": "",
+      "photo": "/edward-krauss.webp",
+      "tag": "Contemporary Fiction",
       "hook": "A marriage ends. Parenthood, work and the need to trust someone again carry on.",
       "description": "A marriage ends. Parenthood, work and the need to trust someone again carry on.",
-      "featured_date": "2026-10-03",
+      "featured_date": "2026-12-23",
       "status": "archive",
       "sort_index": 11,
       "editorial": "The part of this premise that earns our attention is everything a divorce cannot put on hold. A working mother discovers her husband's infidelity, but she still has a daughter to raise, a job to do and a mother whose health becomes another worry. Edward M. Krauss places the possibility of starting over inside a life already full of obligations.\n\nThat is a useful starting point for a relationship novel. Betrayal might happen between two people, but its consequences reach the whole household. A teenager can be hurting while her mother is hurting too. A family emergency can arrive before anyone has had time to recover. Even an encounter with the husband's lover belongs to the awkward, practical business of continuing to live in the same world.\n\nWe picked Tale of Two Ends for readers interested in that unsettled middle: after a relationship has broken, before a new life feels dependable. The author's description includes the uncomfortable return to dating, which raises a question more interesting than whether another partner will appear. How do you judge your own instincts after someone you trusted has made you doubt them?\n\nBring this one to a reading group that enjoys talking about second chances, parenting and the difference between forgiveness and reconciliation. Its premise gives those conversations somewhere concrete to begin. The reason to look closer is the woman rebuilding a life while other people still need her, including on the days when she needs help herself.\n\nAn editorial recommendation based on the author's book description and verified retailer information.\n\nAuthor's book description · Retailer book details · Goodreads book page",
       "authorBio": "Edward M. Krauss is an Ohio novelist whose books include Tale of Two Ends, Solomon the Accountant, A Story of Bad and GeeCee. His author biography also describes his work as a mediator in the legal system. He welcomes invitations to speak with reading groups.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Existing Picked by Halcyon editorial feature",
+      "blastSlug": "tale-two-ends",
+      "blastDate": "2026-12-23",
+      "blastOrder": 6
     },
     {
       "id": "legacy-017",
@@ -592,21 +595,24 @@
       "genres": [
         "Nonfiction"
       ],
-      "image": "/images/latest/kenya-safari.jpg",
-      "amazon": "https://www.amazon.com/dp/B0FYCW2RMF",
+      "image": "/kenya-safari.webp",
+      "amazon": "https://www.amazon.com/dp/B0GTDP1LKT",
       "feature": "/books/kenya-safari.html",
-      "photo": "",
-      "tag": "",
+      "photo": "/jim-walker.webp",
+      "tag": "Travel",
       "hook": "The kind of safari guide that answers the questions you only realize you have once the trip starts feeling real.",
       "description": "The kind of safari guide that answers the questions you only realize you have once the trip starts feeling real.",
-      "featured_date": "2026-10-02",
+      "featured_date": "2026-12-23",
       "status": "archive",
       "sort_index": 13,
       "editorial": "What I like about Kenya Safari is that it does not approach a first safari as though excitement is the only thing a traveler feels. There is excitement, of course, but there is also the practical uncertainty: what do you pack, what should you leave at home, what will the days actually feel like, and which small details can make the difference between feeling prepared and feeling overwhelmed?\n\nJim Walker writes from the perspective of someone who went, paid attention and came back wanting the next traveler to feel more ready. The book blends practical guidance with the rhythm of his own January 2025 safari, so the advice is attached to real situations rather than floating as generic travel tips. His long background in travel and wildlife photography also gives the wildlife side of the book a natural visual sensibility.\n\nI’d recommend this before the booking confirmation turns into a countdown. It works for someone planning Kenya for the first time, but it also has enough travelogue in it for the person who is still only dreaming about the trip. It is useful without feeling clinical, and enthusiastic without pretending that good preparation is optional.",
-      "authorBio": "",
+      "authorBio": "Based in Maine, Jim Walker is an award-winning photographer with more than 50 years of travel photography experience. He has spent over four decades photographing birds and other wildlife.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Existing Picked by Halcyon editorial feature",
+      "blastSlug": "jim-walker",
+      "blastDate": "2026-12-23",
+      "blastOrder": 1
     },
     {
       "id": "legacy-019",
@@ -3146,6 +3152,139 @@
       "goodreads": "",
       "bestselling": false,
       "descriptionSource": "Existing Picked by Halcyon editorial feature"
+    },
+    {
+      "id": "blast-immortals-lie",
+      "title": "The Immortal’s Lie",
+      "author": "Jade Christy",
+      "feature": "",
+      "goodreads": "",
+      "editorial": "",
+      "bestselling": false,
+      "sort_index": 138,
+      "status": "current",
+      "description": "After enough endlessly disappointing dates, Ava might be forgiven for thinking that a life with cats sounds more appealing than another evening of romantic uncertainty. Then she meets Julian Deveraux.\n\nFor once, romance seems to be going right. But Julian is hiding something that could change everything Ava believes about the world. The closer she gets, the harder it becomes to separate attraction from danger.",
+      "descriptionSource": "From the approved Book Blast spotlight (sponsored).",
+      "hook": "After enough endlessly disappointing dates, Ava might be forgiven for thinking that a life with cats sounds more appealing than another evening of romantic uncertainty. Then she meets Julian Deveraux.",
+      "genres": [
+        "Fantasy",
+        "Romance"
+      ],
+      "image": "/the-immortals-lie.webp",
+      "amazon": "https://www.amazon.com/dp/B0FGZHZW2R",
+      "tag": "Vampire Romantasy",
+      "blastSlug": "jade-christy",
+      "blastDate": "2026-12-23",
+      "blastOrder": 0,
+      "featured_date": "2026-12-23",
+      "authorBio": "Jade Christy writes vampire romantasy, bringing supernatural intrigue into modern romantic settings. The Immortal’s Lie opens her four-book series, inviting readers into a world where desire, secrets and the extraordinary collide.",
+      "photo": "/images/featured-authors/jade-christy.jpg"
+    },
+    {
+      "id": "blast-christmas-key",
+      "title": "The Christmas Key",
+      "author": "Jenna Hendricks",
+      "feature": "",
+      "goodreads": "",
+      "editorial": "",
+      "bestselling": false,
+      "sort_index": 139,
+      "status": "current",
+      "description": "For fifty years, an attic at the Sugarplum Inn has remained closed. Now Victoria Templeton has been hired to open it. A skilled locksmith with a fiercely independent streak, she is far more comfortable solving the puzzles of antique locks than letting anyone into her life.\n\nEnter Cash Redmond, a hardware store owner whose devotion to his Montana hometown is everything Victoria finds difficult to understand. Their work on the inn brings them together, and the closer Christmas comes, the harder it becomes to keep their lives separate.",
+      "descriptionSource": "From the approved Book Blast spotlight (sponsored).",
+      "hook": "For fifty years, an attic at the Sugarplum Inn has remained closed. Now Victoria Templeton has been hired to open it. A skilled locksmith with a fiercely independent streak, she is far more comfortable solving the puzzles of antique locks than letting anyone into her life.",
+      "genres": [
+        "Romance"
+      ],
+      "image": "/christmas-key.webp",
+      "amazon": "https://www.amazon.com/dp/B0HR33RFCM",
+      "tag": "Holiday Romance",
+      "blastSlug": "jenna-hendricks",
+      "blastDate": "2026-12-23",
+      "blastOrder": 2,
+      "featured_date": "2026-12-23",
+      "authorBio": "Jenna Hendricks writes sweet, wholesome romance with Christian values, including the Big Sky Christmas and Triple J Ranch series.",
+      "photo": ""
+    },
+    {
+      "id": "blast-geecee",
+      "title": "GeeCee",
+      "author": "Edward M. Krauss",
+      "feature": "",
+      "goodreads": "",
+      "editorial": "",
+      "bestselling": false,
+      "sort_index": 140,
+      "status": "current",
+      "description": "Imagine it’s Monday morning. The coffee is ready. Your job disappeared over the weekend. What do you tell your family over breakfast?\n\nNow imagine millions of American households facing that same conversation. In GeeCee, Edward M. Krauss follows the shock of automation from the people losing their livelihoods to the industries reshaping work and the halls of Congress.",
+      "descriptionSource": "From the approved Book Blast spotlight (sponsored).",
+      "hook": "Imagine it’s Monday morning. The coffee is ready. Your job disappeared over the weekend. What do you tell your family over breakfast?",
+      "genres": [
+        "Horror & Science Fiction"
+      ],
+      "image": "/geecee.webp",
+      "amazon": "https://www.amazon.com/GEECEE-AI-WAITS-NO-ONE-ebook/dp/B0F1ZFYXSR",
+      "tag": "Speculative Fiction",
+      "blastSlug": "edward-krauss",
+      "blastDate": "2026-12-23",
+      "blastOrder": 3,
+      "featured_date": "2026-12-23",
+      "authorBio": "Edward M. Krauss lives in Grandview Heights, Ohio, and works as a mediator. His four novels are GeeCee, Solomon the Accountant, A Story of Bad and Tale Of Two Ends, a story of betrayal, divorce and recovery. He is working on his fifth novel.",
+      "photo": "/edward-krauss.webp"
+    },
+    {
+      "id": "blast-solomon-accountant",
+      "title": "Solomon the Accountant",
+      "author": "Edward M. Krauss",
+      "feature": "",
+      "goodreads": "",
+      "editorial": "",
+      "bestselling": false,
+      "sort_index": 141,
+      "status": "current",
+      "description": "Less than a year after she stood under the chuppah with her husband, Molly is a widow. Solomon, a shy accountant in her Jewish community in 1950s Toledo, is falling in love with her.\n\nHe can picture a life with Molly. She is still trying to picture a day without her husband. What can Solomon offer her now, knowing that the future he hopes for may never be the one she wants?",
+      "descriptionSource": "From the approved Book Blast spotlight (sponsored).",
+      "hook": "Less than a year after she stood under the chuppah with her husband, Molly is a widow. Solomon, a shy accountant in her Jewish community in 1950s Toledo, is falling in love with her.",
+      "genres": [
+        "Historical Fiction",
+        "Romance"
+      ],
+      "image": "/solomon-accountant.webp",
+      "amazon": "https://www.amazon.com/Solomon-Accountant-Edward-M-Krauss-ebook/dp/B079G8JRY1",
+      "tag": "Historical Romance",
+      "blastSlug": "solomon-accountant",
+      "blastDate": "2026-12-23",
+      "blastOrder": 4,
+      "featured_date": "2026-12-23",
+      "authorBio": "Edward M. Krauss lives in Grandview Heights, Ohio, and works as a mediator. His four novels are GeeCee, Solomon the Accountant, A Story of Bad and Tale Of Two Ends, a story of betrayal, divorce and recovery. He is working on his fifth novel.",
+      "photo": "/edward-krauss.webp"
+    },
+    {
+      "id": "blast-story-bad",
+      "title": "A Story of Bad",
+      "author": "Edward M. Krauss",
+      "feature": "",
+      "goodreads": "",
+      "editorial": "",
+      "bestselling": false,
+      "sort_index": 142,
+      "status": "current",
+      "description": "One murder brings a police officer and a reporter together. A detail one of them needs to keep quiet could be the very thing the other needs to put into print.\n\nAs the two fall for each other, even a private conversation carries a risk. A question over dinner might be a request for a confidence, a lead for a story, or both. How do you learn to trust someone whose job gives them good reason to hold something back?",
+      "descriptionSource": "From the approved Book Blast spotlight (sponsored).",
+      "hook": "One murder brings a police officer and a reporter together. A detail one of them needs to keep quiet could be the very thing the other needs to put into print.",
+      "genres": [
+        "Mystery & Thriller",
+        "Romance"
+      ],
+      "image": "/story-bad.webp",
+      "amazon": "https://www.amazon.com/Story-Bad-Mystery-Romance-Intertwined-ebook/dp/B005E03FSK",
+      "tag": "Romantic Mystery",
+      "blastSlug": "story-bad",
+      "blastDate": "2026-12-23",
+      "blastOrder": 5,
+      "featured_date": "2026-12-23",
+      "authorBio": "Edward M. Krauss lives in Grandview Heights, Ohio, and works as a mediator. His four novels are GeeCee, Solomon the Accountant, A Story of Bad and Tale Of Two Ends, a story of betrayal, divorce and recovery. He is working on his fifth novel.",
+      "photo": "/edward-krauss.webp"
     }
   ],
   "authors": [
@@ -3546,15 +3685,22 @@
       "id": "legacy-author-016",
       "name": "Edward M. Krauss",
       "books": [
-        "Tale of Two Ends"
+        "Tale of Two Ends",
+        "GeeCee",
+        "Solomon the Accountant",
+        "A Story of Bad"
       ],
-      "photo": "/images/featured-authors/edward-m-krauss.jpg",
+      "photo": "/edward-krauss.webp",
       "feature": "/books/tale-of-two-ends.html",
       "genres": [
         "Literary Fiction",
-        "Romance"
+        "Romance",
+        "Horror & Science Fiction",
+        "Historical Fiction",
+        "Mystery & Thriller"
       ],
-      "bio": "Edward M. Krauss is an Ohio novelist whose books include Tale of Two Ends, Solomon the Accountant, A Story of Bad and GeeCee. His author biography also describes his work as a mediator in the legal system. He welcomes invitations to speak with reading groups."
+      "bio": "Edward M. Krauss is an Ohio novelist whose books include Tale of Two Ends, Solomon the Accountant, A Story of Bad and GeeCee. His author biography also describes his work as a mediator in the legal system. He welcomes invitations to speak with reading groups.",
+      "blastSlug": "edward-krauss"
     },
     {
       "id": "legacy-author-094",
@@ -3754,7 +3900,8 @@
       "id": "legacy-author-020",
       "name": "Jade Christy",
       "books": [
-        "Blood & Stone in Scotland"
+        "Blood & Stone in Scotland",
+        "The Immortal’s Lie"
       ],
       "photo": "/images/featured-authors/jade-christy.jpg",
       "feature": "/books/blood-stone-scotland.html",
@@ -3762,7 +3909,8 @@
         "Fantasy",
         "Romance"
       ],
-      "bio": ""
+      "bio": "Jade Christy writes vampire romantasy, bringing supernatural intrigue into modern romantic settings. The Immortal’s Lie opens her four-book series, inviting readers into a world where desire, secrets and the extraordinary collide.",
+      "blastSlug": "jade-christy"
     },
     {
       "id": "legacy-author-056",
@@ -3811,12 +3959,13 @@
       "books": [
         "Kenya Safari"
       ],
-      "photo": "/images/featured-authors/jim-walker.jpg",
+      "photo": "/jim-walker.webp",
       "feature": "/books/kenya-safari.html",
       "genres": [
         "Nonfiction"
       ],
-      "bio": ""
+      "bio": "Based in Maine, Jim Walker is an award-winning photographer with more than 50 years of travel photography experience. He has spent over four decades photographing birds and other wildlife.",
+      "blastSlug": "jim-walker"
     },
     {
       "id": "legacy-author-076",
@@ -4909,6 +5058,20 @@
         "Fantasy"
       ],
       "bio": ""
+    },
+    {
+      "id": "blast-author-jenna-hendricks",
+      "name": "Jenna Hendricks",
+      "books": [
+        "The Christmas Key"
+      ],
+      "photo": "",
+      "feature": "",
+      "genres": [
+        "Romance"
+      ],
+      "bio": "Jenna Hendricks writes sweet, wholesome romance with Christian values, including the Big Sky Christmas and Triple J Ranch series.",
+      "blastSlug": "jenna-hendricks"
     }
   ]
 }
