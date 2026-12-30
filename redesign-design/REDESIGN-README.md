@@ -21,3 +21,6 @@ Apply reader-community-schema.sql only to the isolated READER_DB before deployin
 
 ### Reader social profiles
 Apply reader-social-profile-schema.sql to the preview READER_DB after reader-community-schema.sql. Private profiles allow a compressed JPEG avatar, bio, interests, genre updates and optional public visibility. Published or updated reviews explicitly attribute usernames; existing anonymous reviews remain unattributed. Likes are authenticated, idempotent, and unique per reviewer/review; self-likes are rejected. No live QA accounts or synthetic reviews are required. Run node redesign-design/tests/reader-account.mjs and node redesign-design/tests/community-markup.mjs for in-memory regression tests.
+
+### Reader connections
+Apply reader-connections-schema.sql after the social-profile schema to READER_DB only. Attributed reviews always link to a reader page. Public profiles show opted-in personal fields; username-only pages expose only the attributed username, connection totals and visible attributed reviews. A private reader without an attributed public review is discoverable only by their existing connections or themselves. Follower/following lists are visible only to the signed-in account owner. Follow/unfollow is persistent, idempotent, rate-limited and cascades on account deletion.

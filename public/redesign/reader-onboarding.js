@@ -17,7 +17,7 @@ function setupLayout(step,content,extra=""){
 }
 function submitBusy(form,fn){form.onsubmit=async e=>{e.preventDefault();let submit=form.querySelector('button[type="submit"]');submit.disabled=true;formStatus("");try{await fn()}catch(e){formStatus(e.message||"Something went wrong. Please try again.")}finally{submit.disabled=false}}}
 function accountReady(){return !!account&&account.stage==="complete"}
-function goAfterSignIn(){location.href=account&&["confirmed","books","goal"].includes(account.stage)?url("onboarding"):url("account")}
+function goAfterSignIn(){const reader=q.get("reader");location.href=account&&["confirmed","books","goal"].includes(account.stage)?url("onboarding"):account?.username&&/^[a-z0-9_]{3,24}$/.test(reader||"")?url("reader",{username:reader}):url("account")}
 function signup(){
  if(account&&account.stage!=="legacy"){location.replace(accountReady()?url("account"):url("onboarding"));return}
  if(signupChallenge?.challenge){

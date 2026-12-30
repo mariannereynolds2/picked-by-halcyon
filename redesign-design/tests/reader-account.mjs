@@ -8,6 +8,7 @@ sql.exec(readFileSync(new URL("../reader-preview-seed.sql",import.meta.url),"utf
 sql.exec(readFileSync(new URL("../reader-onboarding-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-community-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-social-profile-schema.sql",import.meta.url),"utf8"));
+sql.exec(readFileSync(new URL("../reader-connections-schema.sql",import.meta.url),"utf8"));
 const prepare=(query,args=[])=>{
  const st=sql.prepare(query);
  return {bind:(...v)=>prepare(query,v),first:async()=>st.get(...args)||null,run:async()=>({meta:{changes:Number(st.run(...args).changes)}}),all:async()=>({results:st.all(...args)})};
@@ -113,6 +114,26 @@ assert.deepEqual((await body(await req("profile-details",undefined,c2))).details
 assert.equal((await req("public-profile?username=synthetic_one")).status,404);
 assert.equal((await req("profile-details",{...profileData,publicProfile:true},c1)).status,200);
 const pubProfile=await body(await req("public-profile?username=synthetic_one"));
+assert.equal((await req("reader-follow",{username:"synthetic_one",follow:true})).status,401);
+assert.equal((await req("reader-follow",{username:"synthetic_one",follow:true},c1)).status,400);
+assert.equal((await req("reader-follow",{username:"synthetic_two",follow:true},c1)).status,404);
+assert.equal((await req("reader-connections?kind=following")).status,401);
+assert.equal((await req("reader-follow",{username:"synthetic_one",follow:true},c2,"https://untrusted.example")).status,403);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_one",follow:true},c2))).followers,1);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_one",follow:true},c2))).followers,1);
+assert.equal((await body(await req("public-profile?username=synthetic_one",undefined,c2))).reader.followingByMe,true);
+assert.equal((await body(await req("public-profile?username=synthetic_one"))).reader.followers,1);
+assert.equal((await body(await req("reader-connections?kind=following",undefined,c2))).readers[0].username,"synthetic_one");
+const followers=await body(await req("reader-connections?kind=followers",undefined,c1));
+assert.equal(followers.readers[0].username,"synthetic_two");assert.equal(followers.readers[0].name,"");
+assert(!JSON.stringify(followers).includes("example.invalid"));
+assert.equal((await req("public-profile?username=synthetic_two")).status,404);
+assert.equal((await body(await req("public-profile?username=synthetic_two",undefined,c1))).reader.followsMe,true);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_two",follow:true},c1))).followingByMe,true);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_two",follow:false},c1))).followers,0);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_one",follow:false},c2))).followers,0);
+assert.deepEqual((await body(await req("reader-connections?kind=followers",undefined,c1))).readers,[]);
+assert.equal((await req("public-profile?username=synthetic_two",undefined,c1)).status,404);
 assert.equal(pubProfile.reader.bio,profileData.bio);assert(!JSON.stringify(pubProfile).includes("@example.invalid"));
 const reviewEndpoint="community-reviews?book="+encodeURIComponent(ids[0]);
 const average=async()=> (await body(await req("community"))).averages[ids[0]];
@@ -155,10 +176,15 @@ assert.equal((await body(await req(reviewEndpoint))).reviews[0].likes,1);
 assert.equal((await body(await req(reviewEndpoint,undefined,c2))).reviews[0].likedByMe,true);
 assert.equal((await body(await req("review-like",{id:firstId,like:false},c2))).likes,0);
 assert.equal((await req("profile-details",profileData,c1)).status,200);
-assert.equal((await req("public-profile?username=synthetic_one")).status,404);
+const minimal=await body(await req("public-profile?username=synthetic_one"));
+assert.equal(minimal.reader.username,"synthetic_one");assert.equal(minimal.reader.name,"");assert.equal(minimal.reader.bio,"");assert.equal(minimal.reader.avatar,null);assert.deepEqual(minimal.reader.interests,[]);assert.deepEqual(minimal.reader.genres,[]);
+assert.equal(minimal.reader.reviews.length,1);
+assert.equal((await body(await req("reader-follow",{username:"synthetic_one",follow:true},c2))).followers,1);
 assert.equal((await body(await req(reviewEndpoint))).reviews[0].profilePublic,false);
 sql.prepare("DELETE FROM reader_review_attribution WHERE review_id=?").run(firstId);
 assert.equal((await body(await req(reviewEndpoint))).reviews[0].username,null);
+assert.equal((await req("public-profile?username=synthetic_one")).status,404);
+assert.equal((await body(await req("public-profile?username=synthetic_one",undefined,c2))).reader.followingByMe,true);
 assert(!JSON.stringify(guestReviews).includes("synthetic-one@example.invalid"));
 assert(!JSON.stringify(guestReviews).includes("synthetic-1"));
 assert(!JSON.stringify(guestReviews).includes("private draft"));
@@ -179,6 +205,7 @@ assert.equal((await req("community-rate",{id:ids[0],rating:null},c2)).status,200
 assert.equal(await average(),5);
 assert.equal((await req("delete",{confirm:true},c1)).status,200);
 assert.equal(await average(),undefined);
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_connections").get().n,0);
 assert.equal((await req("delete",{confirm:true},c2)).status,200);
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_public_reviews").get().n,0);
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_profile_details").get().n,0);
@@ -186,3 +213,5 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_review_likes").get().
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_review_attribution").get().n,0);
 assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_public_ratings").get().n,0);
 console.log("Public community tests passed: guest reads; authenticated writes; no count, email or account ID disclosure; 5 + 4 = 4.5; one vote per reader; private drafts stay private; publish/edit/unpublish; moderation; deletion.");
+
+console.log("Reader connection tests passed: guest and CSRF protection, public and username-only profiles, private relationship access, follow back, idempotent follow/unfollow, owner-only lists and cascading deletion.");

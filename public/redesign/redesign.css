@@ -417,3 +417,28 @@ progress::-moz-progress-bar{background:var(--green)}
  .dashboard-panel{padding:17px}
  .dashboard-save{flex-wrap:wrap}
 }
+
+/* Reader-to-reader profiles and personal connection lists. */
+.reader-network{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:15px;font-size:13px;color:var(--muted)}
+.reader-network strong{font-size:15px;color:var(--ink);font-weight:700}
+.reader-network a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.profile-follow-actions{flex-shrink:0}
+.profile-back{display:inline-block;margin-bottom:15px;font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.follow-privacy{font-size:13px;color:var(--muted);margin:0 0 10px}
+#reader-follow-status{font-size:13px;color:var(--green);margin:0 0 14px}
+#reader-follow-status:empty{display:none}
+.follows-you{font-size:12px;background:#fff;border:1px solid #cbd6ce;padding:3px 7px}
+.reader-profile-review{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:15px 0;border-top:1px solid var(--line);align-items:start}
+.reader-profile-review:first-child{border-top:0;padding-top:8px}
+.profile-review-cover img{width:58px;height:85px;object-fit:contain;background:#f6f3ed}
+.reader-profile-review h3{font-size:18px;margin:0}
+.profile-review-meta{font-size:12px;color:var(--muted);margin:4px 0}
+.profile-review-excerpt{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.reader-profile-review .text-button{font-size:13px;text-decoration:underline}
+.connections-tabs{display:flex;gap:9px;margin:20px 0;flex-wrap:wrap}
+.connection-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.connection-profile{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.connection-profile .profile-avatar{width:48px;height:48px;font-size:19px;flex-shrink:0}
+.connection-profile strong,.connection-profile .reader-handle{display:block}
+.connection-row .button{flex-shrink:0;font-size:13px}
+@media(max-width:600px){.reader-network{gap:10px}.profile-follow-actions{width:100%}.profile-follow-actions .button{width:100%}.connection-row .button{padding:8px 12px}}

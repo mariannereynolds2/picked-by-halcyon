@@ -68,9 +68,28 @@ async function communityAverages(db){
  return Object.fromEntries(results.map(r=>[r.book_id,Number(r.average)]));
 }
 const REVIEW_PAGE_SIZE=20;
+async function connectionCounts(db,id){
+ const r=await db.prepare("SELECT (SELECT COUNT(*) FROM reader_connections WHERE followed_id=?) AS followers,(SELECT COUNT(*) FROM reader_connections WHERE follower_id=?) AS following").bind(id,id).first();
+ return {followers:Number(r.followers),following:Number(r.following)};
+}
+// A username is discoverable when the reader has opted into a public profile or
+// published an attributed, visible review. A connection also permits its two
+// participants to see each other's username-only profiles, never private details.
+async function readerByUsername(db,username,viewer=null){
+ if(typeof username!=="string"||!(/^[a-z0-9_]{3,24}$/).test(username))return null;
+ return db.prepare("SELECT p.reader_id,p.username,p.genres,a.display_name,d.bio,d.interests,d.avatar,COALESCE(d.public_profile,0) AS public_profile,EXISTS(SELECT 1 FROM reader_public_reviews r JOIN reader_review_attribution x ON x.review_id=r.id WHERE r.reader_id=p.reader_id AND r.hidden=0) AS has_reviews,EXISTS(SELECT 1 FROM reader_connections c WHERE c.follower_id=? AND c.followed_id=p.reader_id) AS following_by_me,EXISTS(SELECT 1 FROM reader_connections c WHERE c.follower_id=p.reader_id AND c.followed_id=?) AS follows_me FROM reader_profiles p JOIN reader_accounts a ON a.id=p.reader_id LEFT JOIN reader_profile_details d ON d.reader_id=p.reader_id WHERE p.username=?").bind(viewer,viewer,username).first();
+}
+function readerAccessible(p,viewer){
+ return !!p&&(!!p.public_profile||!!p.has_reviews||p.reader_id===viewer||!!p.following_by_me||!!p.follows_me);
+}
+async function readerConnections(db,id,kind,page){
+ const reverse=kind==="followers",own=reverse?"followed_id":"follower_id",other=reverse?"follower_id":"followed_id";
+ const {results}=await db.prepare("SELECT p.username,CASE WHEN d.public_profile=1 THEN a.display_name ELSE '' END AS name,EXISTS(SELECT 1 FROM reader_connections f WHERE f.follower_id=? AND f.followed_id=p.reader_id) AS following_by_me FROM reader_connections c JOIN reader_profiles p ON p.reader_id=c."+other+" JOIN reader_accounts a ON a.id=p.reader_id LEFT JOIN reader_profile_details d ON d.reader_id=p.reader_id WHERE c."+own+"=? ORDER BY c.created_at DESC,p.username LIMIT 21 OFFSET ?").bind(id,id,page*20).all();
+ return {readers:results.slice(0,20).map(r=>({username:r.username,name:r.name||"",followingByMe:!!r.following_by_me})),hasMore:results.length>20};
+}
 async function profileDetails(db,id){
  const p=await db.prepare("SELECT bio,interests,avatar,public_profile FROM reader_profile_details WHERE reader_id=?").bind(id).first();
- return {bio:p?.bio||"",interests:p?JSON.parse(p.interests):[],avatar:p?.avatar||null,publicProfile:!!p?.public_profile};
+ return {bio:p?.bio||"",interests:p?JSON.parse(p.interests):[],avatar:p?.avatar||null,publicProfile:!!p?.public_profile,...await connectionCounts(db,id)};
 }
 function validAvatar(v){
  if(v===null)return true;
@@ -102,11 +121,18 @@ export async function onRequest({request:req,env,params}){
      const a=await auth(req,db);return json({ok:true,...await communityReviews(db,id,page,a?.id||null)});
    }
    if(action==="public-profile"&&req.method==="GET"){
-     const username=new URL(req.url).searchParams.get("username")||"";
-     if(!/^[a-z0-9_]{3,24}$/.test(username))return err("Reader profile not found.",404);
-     const p=await db.prepare("SELECT p.username,p.genres,a.display_name,d.bio,d.interests,d.avatar FROM reader_profiles p JOIN reader_accounts a ON a.id=p.reader_id JOIN reader_profile_details d ON d.reader_id=p.reader_id WHERE p.username=? AND d.public_profile=1").bind(username).first();
-     if(!p)return err("This reader profile is private or unavailable.",404);
-     return json({ok:true,reader:{username:p.username,name:p.display_name||"",genres:JSON.parse(p.genres),bio:p.bio,interests:JSON.parse(p.interests),avatar:p.avatar}});
+     const username=new URL(req.url).searchParams.get("username")||"",a=await auth(req,db),viewer=a?.id||null;
+     const p=await readerByUsername(db,username,viewer);
+     if(!readerAccessible(p,viewer))return err("This reader profile is private or unavailable.",404);
+     const counts=await connectionCounts(db,p.reader_id),visible=!!p.public_profile;
+     const {results}=await db.prepare("SELECT r.book_id,r.body,r.updated_at,v.rating FROM reader_public_reviews r JOIN reader_review_attribution x ON x.review_id=r.id LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id WHERE r.reader_id=? AND r.hidden=0 ORDER BY r.updated_at DESC,r.id DESC LIMIT 5").bind(p.reader_id).all();
+     return json({ok:true,reader:{username:p.username,name:visible?p.display_name||"":"",genres:visible?JSON.parse(p.genres):[],bio:visible?p.bio||"":"",interests:visible?JSON.parse(p.interests||"[]"):[],avatar:visible?p.avatar:null,publicProfile:visible,...counts,followingByMe:!!p.following_by_me,followsMe:!!p.follows_me,mine:p.reader_id===viewer,reviews:results.map(r=>({bookId:r.book_id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating)}))}});
+   }
+   if(action==="reader-connections"&&req.method==="GET"){
+     const a=await auth(req,db);if(!a)return err("Please sign in to your reader account.",401);
+     const params=new URL(req.url).searchParams,kind=params.get("kind"),page=Number(params.get("page")||0);
+     if(!["followers","following"].includes(kind)||!Number.isInteger(page)||page<0||page>10000)return err("Invalid reader connection page.");
+     return json({ok:true,...await readerConnections(db,a.id,kind,page),...await connectionCounts(db,a.id)});
    }
    if(action==="profile-details"&&req.method==="GET"){
      const a=await auth(req,db);if(!a)return err("Please sign in to your reader account.",401);
@@ -229,6 +255,19 @@ export async function onRequest({request:req,env,params}){
        db.prepare("INSERT INTO reader_profile_details(reader_id,bio,interests,avatar,public_profile,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(reader_id) DO UPDATE SET bio=excluded.bio,interests=excluded.interests,avatar=excluded.avatar,public_profile=excluded.public_profile,updated_at=excluded.updated_at").bind(a.id,bio,JSON.stringify(interests),b.avatar,b.publicProfile?1:0,Date.now())
      ]);
      return json({ok:true,account:await profile(db,{...a,display_name:name}),details:await profileDetails(db,a.id)});
+   }
+   if(action==="reader-follow"){
+     if(typeof b.follow!=="boolean")return err("Invalid follow request.");
+     const own=await profile(db,a);
+     if(!own.username)return err("Complete your reader registration before following readers.",409);
+     const p=await readerByUsername(db,b.username,a.id);
+     if(!readerAccessible(p,a.id))return err("This reader profile is private or unavailable.",404);
+     if(p.reader_id===a.id)return err("You cannot follow yourself.",400);
+     if(!await attempt(db,req,a.email,"reader-follow",100,400))return err("Too many follow changes. Please try again later.",429);
+     if(b.follow)await db.prepare("INSERT OR IGNORE INTO reader_connections(follower_id,followed_id,created_at) VALUES(?,?,?)").bind(a.id,p.reader_id,Date.now()).run();
+     else await db.prepare("DELETE FROM reader_connections WHERE follower_id=? AND followed_id=?").bind(a.id,p.reader_id).run();
+     const now=await readerByUsername(db,p.username,a.id);
+     return json({ok:true,followingByMe:!!now.following_by_me,...await connectionCounts(db,p.reader_id),accessible:readerAccessible(now,a.id)});
    }
    if(action==="review-like"){
      if(typeof b.id!=="string"||b.id.length>100||typeof b.like!=="boolean")return err("Invalid like request.");
