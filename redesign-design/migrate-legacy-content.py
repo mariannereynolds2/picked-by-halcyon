@@ -26,7 +26,7 @@ def remap(href):
     if not p.path.startswith("/"): return href
     path=p.path.rstrip("/").removesuffix(".html")
     slug=path.lstrip("/")
-    if slug in BLAST: new=route("blast",slug)
+    if slug in BLAST: new=route("blast","directory" if slug=="book-blast-2026" else slug)
     elif slug in CLUB: new=route("club-resource",slug)
     elif slug in INFO: new=route("info",slug)
     elif path.startswith("/books/") and path.split("/")[-1] in FEATURES: new=route("feature",path.split("/")[-1])
