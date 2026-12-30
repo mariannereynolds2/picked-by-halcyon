@@ -120,3 +120,38 @@
  .account a:last-child{padding:5px 6px}
  .account{font-size:10px}
 }
+
+/* Simplified retailer and rating controls — no prices or empty retail panels. */
+.book-stars{display:flex;gap:1px;align-items:center;margin:6px 0 8px;max-width:100%}
+.book-stars button{background:transparent;border:0;padding:0;line-height:1;display:grid;place-items:center;width:26px;min-width:0;height:29px;flex:0 1 26px;font:23px/1 Arial,sans-serif;color:#a36d32;border-radius:2px}
+.book-stars button.active,.book-stars button:hover{color:#aa721b}
+.book-stars button:focus-visible{outline:2px solid #bd8b48;outline-offset:1px}
+.book-stars button.active{font-weight:700}
+.book-card{display:flex;flex-direction:column;align-items:stretch}
+.book-card .author{margin-bottom:0}
+.book-card .book-stars{margin-top:7px}
+.book-action{margin-top:auto;padding-top:3px}
+.amazon-button{display:inline-flex;justify-content:center;align-items:center;min-height:35px;width:100%;text-align:center;font-size:12px;line-height:1.2;padding:8px 10px;border-radius:2px}
+.amazon-button:hover{color:white}
+.mini{align-items:center}
+.mini-cover{display:block;flex:none}
+.mini-info{min-width:0;flex:1}
+.mini-stars{margin:2px 0 5px}
+.mini-stars button{height:22px;width:23px;flex:0 1 23px;font-size:19px}
+.mini .mini-amazon{font-size:11px;width:auto;padding:5px 9px;min-height:30px}
+.detail-grid{grid-template-columns:minmax(200px,1fr) minmax(0,2.5fr);gap:40px}
+.book-detail-actions{display:grid;gap:8px;margin-top:14px}
+.book-detail-actions .button{width:100%;text-align:center}
+.detail-amazon{font-size:14px;min-height:44px}
+.goodreads-link{text-align:center;font-size:13px;color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.detail-stars{margin:0}
+.detail-stars button,.review-stars button{width:33px;flex-basis:33px;height:36px;font-size:28px}
+@media(max-width:700px){
+ .book-stars{gap:0;margin:6px 0}
+ .book-stars button{font-size:21px;width:26px;flex-basis:26px;height:28px}
+ .amazon-button{font-size:11px;min-height:36px;padding:8px 5px}
+ .mini-stars button{height:23px;width:23px;flex-basis:23px;font-size:20px}
+ .detail-grid{grid-template-columns:minmax(0,1fr);gap:21px}
+ .book-detail-actions{max-width:280px;margin:12px auto 0}
+ .detail-amazon{font-size:14px;min-height:43px}
+}
