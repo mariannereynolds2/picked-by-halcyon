@@ -80,3 +80,5 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
 });
 document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf||busy)return;busy=true;t.disabled=true;try{await changeBook(t.dataset.shelf,{shelf:t.value==="remove"?null:t.value});notify("Reading list updated");render()}catch(e){notify(e.message);render()}finally{busy=false;t.disabled=false}});
 header();footer();Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession()]).then(([d])=>{data=d;header();render()}).catch(e=>{root.innerHTML='<div class="wrap error">Could not load the catalog. Please refresh.</div>';console.error(e)});
+// Email links opened while the same account URL is already displayed change only the fragment.
+window.addEventListener("hashchange",()=>{if(route==="account"&&data.books.length)render()});
