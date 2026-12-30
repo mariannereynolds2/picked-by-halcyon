@@ -442,3 +442,39 @@ progress::-moz-progress-bar{background:var(--green)}
 .connection-profile strong,.connection-profile .reader-handle{display:block}
 .connection-row .button{flex-shrink:0;font-size:13px}
 @media(max-width:600px){.reader-network{gap:10px}.profile-follow-actions{width:100%}.profile-follow-actions .button{width:100%}.connection-row .button{padding:8px 12px}}
+
+/* Original editorial photography for the redesign's feature and resource tiles. */
+.photo-tile{isolation:isolate;min-height:190px;padding:22px;background-position:right center;background-repeat:no-repeat;background-size:cover;justify-content:flex-end;color:var(--deep);border-color:#e0d8cc}
+.photo-tile:after{display:none}
+.photo-tile:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(249,244,235,.99) 0%,rgba(249,244,235,.96) 31%,rgba(249,244,235,.82) 48%,rgba(249,244,235,.15) 74%,transparent 100%);pointer-events:none}
+.photo-tile .tile-copy{position:relative;z-index:1;max-width:66%}
+.photo-tile h3{font-size:clamp(21px,2.1vw,30px);line-height:1.04;margin:0 0 7px;text-wrap:balance}
+.photo-tile p{font-size:13px;line-height:1.45;max-width:230px;color:#35484a;margin:0}
+.photo-tile:hover h3{text-decoration:underline;text-underline-offset:4px}
+.tile-blast{background-image:url("book-blast-photo.webp")}
+.tile-planner{background-image:url("reading-planner-photo.webp")}
+.tile-editorial{background-image:url("editorial-picks-photo.webp")}
+.tile-club{background-image:url("book-club-photo.webp")}
+.photo-tile.tile-wide{aspect-ratio:3/1;min-height:0;justify-content:center;padding:clamp(22px,4vw,50px);background-position:center}
+.photo-tile.tile-wide:before{background:linear-gradient(90deg,rgba(248,239,225,.45),transparent 47%)}
+.photo-tile.tile-wide .tile-copy{max-width:43%}
+.photo-tile.tile-wide h3{font-size:clamp(29px,4vw,55px);line-height:1.04;letter-spacing:-.025em;text-wrap:initial}
+.photo-tile.tile-wide p{font-size:clamp(13px,1.5vw,17px);max-width:310px}
+.tablet-screen{left:70.45%;top:19.9%;width:12.65%;height:57.05%}
+.phone-screen{left:83.68%;top:42.3%;width:7.83%;height:46.8%}
+@media(max-width:900px){
+ .photo-tile{min-height:180px;padding:16px}
+ .photo-tile .tile-copy{max-width:77%}
+ .photo-tile h3{font-size:23px}
+ .photo-tile p{font-size:12px}
+}
+@media(max-width:700px){
+ .photo-tile{min-height:175px;padding:18px;background-position:right center}
+ .photo-tile .tile-copy{max-width:60%}
+ .photo-tile:before{background:linear-gradient(90deg,rgba(249,244,235,.98) 0%,rgba(249,244,235,.96) 29%,rgba(249,244,235,.72) 49%,transparent 77%)}
+ .photo-tile.tile-wide{aspect-ratio:3/1;min-height:150px;padding:16px;background-size:cover;background-position:right center}
+ .photo-tile.tile-wide:before{background:linear-gradient(90deg,rgba(248,239,225,.98) 0%,rgba(248,239,225,.83) 30%,rgba(248,239,225,.15) 66%,transparent 82%)}
+ .photo-tile.tile-wide .tile-copy{max-width:55%}
+ .photo-tile.tile-wide h3{font-size:27px}
+ .photo-tile.tile-wide p{font-size:12px}
+}
