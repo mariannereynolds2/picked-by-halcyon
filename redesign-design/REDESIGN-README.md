@@ -24,3 +24,10 @@ Apply reader-social-profile-schema.sql to the preview READER_DB after reader-com
 
 ### Reader connections
 Apply reader-connections-schema.sql after the social-profile schema to READER_DB only. Attributed reviews always link to a reader page. Public profiles show opted-in personal fields; username-only pages expose only the attributed username, connection totals and visible attributed reviews. A private reader without an attributed public review is discoverable only by their existing connections or themselves. Follower/following lists are visible only to the signed-in account owner. Follow/unfollow is persistent, idempotent, rate-limited and cascades on account deletion.
+
+### Picked Plus, book clubs, and Book Blast migration
+* Apply `reader-club-and-inquiry-schema.sql` **only** to the isolated preview READER_DB before deploying. No account, rating, review, or legacy live database backfill is needed.
+* `python redesign-design/migrate-legacy-content.py public` (lxml required) regenerates the migrated approved main-body fragments, keeping original visible copy and images and remapping internal links. Privacy receives an additional disclosure for new functionality.
+* Clubs are public; only aggregate membership is exposed. Verified readers can create, manage, join and leave clubs. Hosts close rather than leave; deleting a host's account cascades to the club. The reading planner is device-local.
+* Membership/Book Blast/contact/newsletter inquiries are stored in `reader_editorial_requests` and route notices to the editorial inbox; `notice_sent=0` indicates a notification failure requiring editorial follow-up. There is no checkout or automatic membership activation. Author-specific newsletter confirmation and withdrawal are tracked in separate preview tables; authorized editorial handoff/export is required. No live signup or subscription records are imported or modified. Review production data migration and routing before cutover.
+* Run `node redesign-design/tests/reader-account.mjs` and `node redesign-design/tests/community-markup.mjs` against local synthetic data. Do not populate the preview with demonstration accounts, clubs, or reviews.

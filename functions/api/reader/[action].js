@@ -103,6 +103,60 @@ async function communityReviews(db,id,page=0,viewer=null){
 async function validCommunityBook(db,id){return typeof id==="string"&&id.length>0&&id.length<=100&&!!await db.prepare("SELECT id FROM reader_catalog_books WHERE id=?").bind(id).first()}
 
 
+const SHOWCASE_AUTHORS={"jenna-hendricks":"Jenna Hendricks","edward-krauss":"Edward M. Krauss"};
+const EDITORIAL_INBOX="hello@halcyonliterary.com";
+async function sendReaderMail(env,to,subject,message,replyTo){
+ if(!env.RESEND_API_KEY)throw Error("Mail service unavailable");
+ const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:FROM,to:[to],subject,text:message,...(replyTo?{reply_to:replyTo}:{})})});
+ if(!response.ok)throw Error("Mail service unavailable");
+}
+async function editorialRequest(db,env,req,b,kind){
+ if(b.honeypot)return json({ok:true});
+ const email=emailValue(b.email),name=str(b.name,160),title=str(b.title,230),listing=str(b.listing,600),pitch=str(b.pitch,1800),subject=str(b.subject,250),message=str(b.message,6000);
+ if(!validEmail(email)||(kind!=="letter"&&!name)||(kind==="contact"&&!message)||(kind==="blast"&&(!title||b.fee!==true||listing&&!/^https?:\/\//i.test(listing))))return err("Please check the required fields.");
+ if(!await attempt(db,req,email,"editorial-"+kind,5,40))return err("Too many requests. Please try again later.",429);
+ const requestKey=kind==="blast"?title.toLowerCase():kind==="contact"?crypto.randomUUID():"",details=kind==="blast"?{title,listing,pitch,feeAcknowledged:true}:kind==="plus"?{request:"Picked Plus membership details"}:kind==="contact"?{subject,message}:{request:"Reader newsletter subscription"};
+ const id=crypto.randomUUID(),ins=await db.prepare("INSERT OR IGNORE INTO reader_editorial_requests(id,kind,email,name,request_key,details,created_at) VALUES(?,?,?,?,?,?,?)").bind(id,kind,email,name,requestKey,JSON.stringify(details),Date.now()).run();
+ if(ins.meta.changes){
+   try{
+    const subject=kind==="plus"?"Picked Plus membership inquiry":kind==="blast"?"New Year Book Blast registration":kind==="contact"?"New Picked by Halcyon message":"New reader newsletter signup";
+    await sendReaderMail(env,EDITORIAL_INBOX,subject,"Redesign preview request\nName: "+(name||"Not provided")+"\nEmail: "+email+"\n"+Object.entries(details).map(([k,v])=>k+": "+v).join("\n"),email);
+    await db.prepare("UPDATE reader_editorial_requests SET notice_sent=1 WHERE id=?").bind(id).run();
+   }catch(e){console.error("Editorial request stored; notification not sent",kind);}
+ }
+ return json({ok:true});
+}
+async function showcaseNewsletter(db,env,req,b){
+ const author=b.author,name=Object.hasOwn(SHOWCASE_AUTHORS,author)?SHOWCASE_AUTHORS[author]:null,now=Date.now(),day=86400000;
+ if(!name)return err("Unknown author.",404);
+ if(b.op==="confirm"||b.op==="remove"){
+   if(!validToken(b.token))return err("Invalid link.");
+   const digest=await hash(b.token),remove=b.op==="remove",condition=remove?"confirmed IS NOT NULL":"confirmed IS NULL AND requested>?",args=remove?[author,digest]:[author,digest,now-day];
+   const [event,change]=await db.batch([
+     db.prepare("INSERT INTO reader_showcase_news_events(author,email,event,recorded) SELECT author,email,?,? FROM reader_showcase_author_news WHERE author=? AND token_hash=? AND "+condition).bind(remove?"unsubscribe":"subscribe",now,...args),
+     remove?db.prepare("DELETE FROM reader_showcase_author_news WHERE author=? AND token_hash=?").bind(...args):db.prepare("UPDATE reader_showcase_author_news SET confirmed=? WHERE author=? AND token_hash=? AND "+condition).bind(now,...args)
+   ]);
+   if(!remove&&!await db.prepare("SELECT 1 FROM reader_showcase_author_news WHERE author=? AND token_hash=? AND confirmed IS NOT NULL").bind(author,digest).first())return err("This link has expired. Please sign up again.");
+   return json({ok:true});
+ }
+ const email=emailValue(b.email);
+ if(b.op!=="join"||b.consent!==true||b.website||!validEmail(email))return err("Please confirm your newsletter choice.");
+ if(!env.RESEND_API_KEY)return err("Email confirmation is temporarily unavailable.",503);
+ if(!await attempt(db,req,email,"showcase-news-"+author,4,25))return err("Please try again later.",429);
+ const raw=token(),digest=await hash(raw);
+ await db.prepare("DELETE FROM reader_showcase_author_news WHERE confirmed IS NULL AND requested<?").bind(now-day).run();
+ const r=await db.prepare("INSERT INTO reader_showcase_author_news(author,email,token_hash,requested,consent) VALUES(?,?,?,?,?) ON CONFLICT(author,email) DO UPDATE SET token_hash=excluded.token_hash,requested=excluded.requested,consent=excluded.consent WHERE confirmed IS NULL AND requested<?").bind(author,email,digest,now,"Share my email with "+name+" for this author's newsletter only. v1",now-600000).run();
+ if(r.meta.changes){
+   const link=new URL("/redesign/",req.url);link.searchParams.set("view","blast");link.searchParams.set("slug",author);
+   try{await sendReaderMail(env,email,"Confirm your subscription to "+name+"’s newsletter","Confirm within 24 hours to share your email with "+name+" for book news. Open this link and choose Confirm.\n\n"+link.href+"#confirm="+raw+"\n\nTo withdraw your signup, open "+link.href+"#remove="+raw+"\nIf you already receive the author’s newsletter, use its unsubscribe link too.",EDITORIAL_INBOX)}
+   catch(e){await db.prepare("DELETE FROM reader_showcase_author_news WHERE token_hash=? AND confirmed IS NULL").bind(digest).run();return err("We couldn’t send the confirmation. Please try again later.",503)}
+ }
+ return json({ok:true});
+}
+async function listClubs(db,viewer,page=0){
+ const {results}=await db.prepare("SELECT c.id,c.name,c.description,c.book_id,c.meeting_date,c.created_at,(SELECT COUNT(*) FROM reader_club_members m WHERE m.club_id=c.id) AS members,EXISTS(SELECT 1 FROM reader_club_members m WHERE m.club_id=c.id AND m.reader_id=?) AS joined,c.owner_id=? AS owner FROM reader_clubs c WHERE closed=0 ORDER BY c.updated_at DESC,c.id LIMIT 51 OFFSET ?").bind(viewer,viewer,50*page).all();
+ return {clubs:results.slice(0,50).map(c=>({id:c.id,name:c.name,description:c.description,bookId:c.book_id,meetingDate:c.meeting_date,members:Number(c.members),joined:!!c.joined,owner:!!c.owner})),hasMore:results.length>50};
+}
 export async function onRequest({request:req,env,params}){
  const action=String(params.action||""),db=env.READER_DB,origin=new URL(req.url).origin;
  if(!db)return err("Reader accounts are not configured on this deployment.",503);
@@ -111,6 +165,11 @@ export async function onRequest({request:req,env,params}){
    if(req.headers.get("Origin")!==origin||!req.headers.get("Content-Type")?.startsWith("application/json"))return err("Request not allowed.",403);
  }
  try{
+   if(action==="clubs"&&req.method==="GET"){
+     const a=await auth(req,db),page=Number(new URL(req.url).searchParams.get("page")||0);
+     if(!Number.isInteger(page)||page<0||page>10000)return err("Invalid club page.");
+     return json({ok:true,...await listClubs(db,a?.id||null,page)});
+   }
    if(action==="community"&&req.method==="GET"){
      return json({ok:true,averages:await communityAverages(db)});
    }
@@ -145,6 +204,8 @@ export async function onRequest({request:req,env,params}){
    if(req.method!=="POST")return err("Method not allowed.",405);
    const b=await readBody(req,action==="profile-details"?200000:10000);
    if(!b||typeof b!=="object"||Array.isArray(b))return err("Invalid request.");
+   if(action==="plus-inquiry"||action==="blast-inquiry"||action==="reader-letter"||action==="editorial-contact")return editorialRequest(db,env,req,b,action==="plus-inquiry"?"plus":action==="blast-inquiry"?"blast":action==="editorial-contact"?"contact":"letter");
+   if(action==="showcase-author-news")return showcaseNewsletter(db,env,req,b);
    if(action==="signup"){
      if(!env.READER_AUTH_SECRET||!env.RESEND_API_KEY)return err("Registration is temporarily unavailable.",503);
      const email=emailValue(b.email),first=str(b.firstName,60),last=str(b.lastName,60),username=str(b.username,24).toLowerCase();
@@ -242,6 +303,38 @@ export async function onRequest({request:req,env,params}){
      return json({ok:true},200,{"Set-Cookie":cookie("")});
    }
    if(!a)return err("Please sign in to your reader account.",401);
+   if(action==="club-save"){
+     const p=await profile(db,a);if(!p.username)return err("Complete your reader registration before creating a club.",409);
+     const name=str(b.name,80),description=str(b.description,1200),bookId=b.bookId||null,meetingDate=b.meetingDate||null;
+     if(!name||!description||typeof b.name!=="string"||b.name.trim().length>80||typeof b.description!=="string"||b.description.trim().length>1200||bookId&&!await validCommunityBook(db,bookId)||meetingDate&&(typeof meetingDate!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(meetingDate)||!Number.isFinite(Date.parse(meetingDate))||new Date(meetingDate).toISOString().slice(0,10)!==meetingDate))return err("Enter a valid club name, description, book and meeting date.");
+     if(!await attempt(db,req,a.email,"club-save",15,60))return err("Too many club changes. Please try again later.",429);
+     if(b.id){
+       const change=await db.prepare("UPDATE reader_clubs SET name=?,description=?,book_id=?,meeting_date=?,updated_at=? WHERE id=? AND owner_id=? AND closed=0").bind(name,description,bookId,meetingDate,Date.now(),b.id,a.id).run();
+       if(!change.meta.changes)return err("Only the host can edit this club.",403);
+     }else{
+       const active=await db.prepare("SELECT COUNT(*) AS n FROM reader_clubs WHERE owner_id=? AND closed=0").bind(a.id).first();if(active.n>=10)return err("You can host up to 10 active book clubs.");
+       const id=crypto.randomUUID(),now=Date.now();
+       await db.batch([db.prepare("INSERT INTO reader_clubs(id,owner_id,name,description,book_id,meeting_date,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").bind(id,a.id,name,description,bookId,meetingDate,now,now),db.prepare("INSERT INTO reader_club_members(club_id,reader_id,joined_at) VALUES(?,?,?)").bind(id,a.id,now)]);
+     }
+     return json({ok:true});
+   }
+   if(action==="club-join"){
+     const p=await profile(db,a);if(!p.username)return err("Complete your reader registration before joining a club.",409);
+     if(typeof b.id!=="string"||b.id.length>100||typeof b.join!=="boolean")return err("Invalid club request.");
+     const club=await db.prepare("SELECT owner_id FROM reader_clubs WHERE id=? AND closed=0").bind(b.id).first();
+     if(!club)return err("This club is unavailable.",404);
+     if(!b.join&&club.owner_id===a.id)return err("The host must close the club instead of leaving.");
+     if(!await attempt(db,req,a.email,"club-join",60,250))return err("Too many club changes. Please try again later.",429);
+     if(b.join)await db.prepare("INSERT OR IGNORE INTO reader_club_members(club_id,reader_id,joined_at) SELECT id,?,? FROM reader_clubs WHERE id=? AND closed=0").bind(a.id,Date.now(),b.id).run();
+     else await db.prepare("DELETE FROM reader_club_members WHERE club_id=? AND reader_id=?").bind(b.id,a.id).run();
+     return json({ok:true});
+   }
+   if(action==="club-close"){
+     if(typeof b.id!=="string"||b.confirm!==true)return err("Confirm closing the club.");
+     const change=await db.prepare("UPDATE reader_clubs SET closed=1,updated_at=? WHERE id=? AND owner_id=? AND closed=0").bind(Date.now(),b.id,a.id).run();
+     if(!change.meta.changes)return err("Only the host can close this club.",403);
+     return json({ok:true});
+   }
    if(action==="profile-details"){
      const p=await profile(db,a),name=str(b.name,80),bio=typeof b.bio==="string"?b.bio.trim():null;
      const genres=Array.isArray(b.genres)?[...new Set(b.genres)]:null;
