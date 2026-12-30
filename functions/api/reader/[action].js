@@ -1,5 +1,5 @@
 /* Verified reader accounts for the isolated redesign preview.
-   No production PBH_DB reads/writes; all private data is scoped to a verified session. */
+   No production PBH_DB reads/writes; private data is scoped to a verified session. Public data contains anonymous aggregate ratings and explicitly published reviews. */
 const FROM="Picked by Halcyon <kate@support.halcyonliterary.com>";
 const COOKIE="pbh_reader_session";
 const TTL=30*24*60*60*1000;
@@ -23,16 +23,21 @@ async function auth(req,db){
  return account?{...account,session}:null;
 }
 async function state(db,id){
- const [books,authors,notifications,goalRows]=await db.batch([
+ const [books,authors,notifications,goalRows,publicVotes,publicReviews]=await db.batch([
    db.prepare("SELECT book_id,shelf,rating,review FROM reader_book_state WHERE reader_id=?").bind(id),
    db.prepare("SELECT author_id FROM reader_follows WHERE reader_id=?").bind(id),
    db.prepare("SELECT id,message,created_at,seen FROM reader_notifications WHERE reader_id=? ORDER BY created_at DESC LIMIT 30").bind(id),
-   db.prepare("SELECT COUNT(*) AS n FROM reader_goal_reads r JOIN reader_profiles p ON p.reader_id=r.reader_id AND p.goal_year=r.year WHERE r.reader_id=?").bind(id)
+   db.prepare("SELECT COUNT(*) AS n FROM reader_goal_reads r JOIN reader_profiles p ON p.reader_id=r.reader_id AND p.goal_year=r.year WHERE r.reader_id=?").bind(id),
+   db.prepare("SELECT book_id,rating FROM reader_public_ratings WHERE reader_id=?").bind(id),
+   db.prepare("SELECT book_id,body,hidden FROM reader_public_reviews WHERE reader_id=?").bind(id)
  ]);
  const saved={},ratings={},reviews={},following={};
  for(const row of books.results){if(row.shelf)saved[row.book_id]=row.shelf;if(row.rating)ratings[row.book_id]=row.rating;if(row.review)reviews[row.book_id]=row.review}
  for(const row of authors.results)following[row.author_id]=true;
- return {saved,ratings,reviews,following,notifications:notifications.results,goalRead:Number(goalRows.results[0]?.n||0)};
+ const publicRatings={},publishedReviews={};
+ for(const row of publicVotes.results)publicRatings[row.book_id]=row.rating;
+ for(const row of publicReviews.results)publishedReviews[row.book_id]={body:row.body,hidden:!!row.hidden};
+ return {saved,ratings,reviews,following,publicRatings,publishedReviews,notifications:notifications.results,goalRead:Number(goalRows.results[0]?.n||0)};
 }
 const GENRES=["Romance","Fantasy","Mystery & Thriller","Historical Fiction","Literary Fiction","Horror & Science Fiction","Young Adult","Nonfiction","Memoir & Biography","Faith & Spirituality"];
 const enc=new TextEncoder();
@@ -53,6 +58,22 @@ async function attempt(db,req,email,kind,maxEmail,maxIP,windowMs=3600000){
  return !!r.meta.changes;
 }
 function notification(db,id,message){return db.prepare("INSERT INTO reader_notifications(id,reader_id,message,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),id,message,Date.now())}
+// The public endpoints never return reader IDs, profile names, email addresses or vote counts.
+async function communityAverage(db,id){
+ const row=await db.prepare("SELECT ROUND(AVG(rating),1) AS average FROM reader_public_ratings WHERE book_id=?").bind(id).first();
+ return row?.average==null?null:Number(row.average);
+}
+async function communityAverages(db){
+ const {results}=await db.prepare("SELECT book_id,ROUND(AVG(rating),1) AS average FROM reader_public_ratings GROUP BY book_id").all();
+ return Object.fromEntries(results.map(r=>[r.book_id,Number(r.average)]));
+}
+const REVIEW_PAGE_SIZE=20;
+async function communityReviews(db,id,page=0){
+ const {results}=await db.prepare("SELECT r.id,r.body,r.updated_at,v.rating FROM reader_public_reviews r LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id WHERE r.book_id=? AND r.hidden=0 ORDER BY r.updated_at DESC,r.id DESC LIMIT ? OFFSET ?").bind(id,REVIEW_PAGE_SIZE+1,page*REVIEW_PAGE_SIZE).all();
+ return {reviews:results.slice(0,REVIEW_PAGE_SIZE).map(r=>({id:r.id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating)})),hasMore:results.length>REVIEW_PAGE_SIZE};
+}
+async function validCommunityBook(db,id){return typeof id==="string"&&id.length>0&&id.length<=100&&!!await db.prepare("SELECT id FROM reader_catalog_books WHERE id=?").bind(id).first()}
+
 
 export async function onRequest({request:req,env,params}){
  const action=String(params.action||""),db=env.READER_DB,origin=new URL(req.url).origin;
@@ -62,6 +83,15 @@ export async function onRequest({request:req,env,params}){
    if(req.headers.get("Origin")!==origin||!req.headers.get("Content-Type")?.startsWith("application/json"))return err("Request not allowed.",403);
  }
  try{
+   if(action==="community"&&req.method==="GET"){
+     return json({ok:true,averages:await communityAverages(db)});
+   }
+   if(action==="community-reviews"&&req.method==="GET"){
+     const params=new URL(req.url).searchParams,id=params.get("book"),page=Number(params.get("page")||0);
+     if(!await validCommunityBook(db,id))return err("Book not found.",404);
+     if(!Number.isInteger(page)||page<0||page>10000)return err("Invalid review page.");
+     return json({ok:true,...await communityReviews(db,id,page)});
+   }
    if(action==="session"&&req.method==="GET"){
      const a=await auth(req,db);
      return json({ok:true,account:a?await profile(db,a):null,state:a?await state(db,a.id):null});
@@ -205,6 +235,45 @@ export async function onRequest({request:req,env,params}){
    if(action==="notifications-read"){
      await db.prepare("UPDATE reader_notifications SET seen=1 WHERE reader_id=?").bind(a.id).run();
      return json({ok:true,state:await state(db,a.id)});
+   }
+   if(action==="community-rate"){
+     const id=b.id;
+     if(!await validCommunityBook(db,id))return err("Book not found.",404);
+     if(b.rating!==null&&(!Number.isInteger(b.rating)||b.rating<1||b.rating>5))return err("Choose a rating between one and five stars.");
+     if(!await attempt(db,req,a.email,"community-rate",120,500))return err("Too many rating changes. Please try again later.",429);
+     const statements=[db.prepare("INSERT OR IGNORE INTO reader_book_state(reader_id,book_id) VALUES(?,?)").bind(a.id,id)];
+     if(b.rating===null){
+       statements.push(db.prepare("DELETE FROM reader_public_ratings WHERE reader_id=? AND book_id=?").bind(a.id,id));
+       statements.push(db.prepare("UPDATE reader_book_state SET rating=NULL WHERE reader_id=? AND book_id=?").bind(a.id,id));
+     }else{
+       statements.push(db.prepare("INSERT INTO reader_public_ratings(reader_id,book_id,rating,updated_at) VALUES(?,?,?,?) ON CONFLICT(reader_id,book_id) DO UPDATE SET rating=excluded.rating,updated_at=excluded.updated_at").bind(a.id,id,b.rating,Date.now()));
+       statements.push(db.prepare("UPDATE reader_book_state SET rating=? WHERE reader_id=? AND book_id=?").bind(b.rating,a.id,id));
+     }
+     await db.batch(statements);
+     return json({ok:true,average:await communityAverage(db,id),state:await state(db,a.id)});
+   }
+   if(action==="community-review"){
+     const id=b.id;
+     if(!await validCommunityBook(db,id))return err("Book not found.",404);
+     if(typeof b.publish!=="boolean")return err("Choose whether to publish or remove your review.");
+     if(b.publish){
+       const review=typeof b.review==="string"?b.review.trim():"";
+       if(!review||review.length>4000)return err("Write a review between 1 and 4,000 characters.");
+       if(!await attempt(db,req,a.email,"community-review",15,60))return err("Too many review changes. Please try again later.",429);
+       // Hidden reviews are removed by moderation and cannot be automatically republished.
+       const current=await db.prepare("SELECT hidden FROM reader_public_reviews WHERE reader_id=? AND book_id=?").bind(a.id,id).first();
+       if(current?.hidden)return err("This review is unavailable. Contact the editorial team if you believe this is a mistake.",403);
+       const now=Date.now();
+       await db.batch([
+         db.prepare("INSERT INTO reader_public_reviews(id,reader_id,book_id,body,published_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(reader_id,book_id) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at WHERE reader_public_reviews.hidden=0").bind(crypto.randomUUID(),a.id,id,review,now,now),
+         db.prepare("INSERT OR IGNORE INTO reader_book_state(reader_id,book_id) VALUES(?,?)").bind(a.id,id),
+         db.prepare("UPDATE reader_book_state SET review=? WHERE reader_id=? AND book_id=?").bind(review,a.id,id)
+       ]);
+     }else{
+       // Keep the user's private copy. A moderation-hidden record stays hidden.
+       await db.prepare("DELETE FROM reader_public_reviews WHERE reader_id=? AND book_id=? AND hidden=0").bind(a.id,id).run();
+     }
+     return json({ok:true,state:await state(db,a.id),...await communityReviews(db,id)});
    }
    if(action==="book"){
      const id=str(b.id,100);

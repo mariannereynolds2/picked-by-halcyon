@@ -6,6 +6,7 @@ const sql=new DatabaseSync(":memory:");
 sql.exec(readFileSync(new URL("../reader-preview-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-preview-seed.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-onboarding-schema.sql",import.meta.url),"utf8"));
+sql.exec(readFileSync(new URL("../reader-community-schema.sql",import.meta.url),"utf8"));
 const prepare=(query,args=[])=>{
  const st=sql.prepare(query);
  return {bind:(...v)=>prepare(query,v),first:async()=>st.get(...args)||null,run:async()=>({meta:{changes:Number(st.run(...args).changes)}}),all:async()=>({results:st.all(...args)})};
@@ -19,7 +20,7 @@ async function req(action,body,session="",from=origin){
  const headers={};
  if(body!==undefined){headers["Content-Type"]="application/json";headers.Origin=from}
  if(session)headers.Cookie=session;
- return onRequest({request:new Request(origin+"/api/reader/"+action,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body)}),env,params:{action}});
+ return onRequest({request:new Request(origin+"/api/reader/"+action,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body)}),env,params:{action:action.split("?")[0]}});
 }
 const body=async r=>r.json();
 assert.equal((await body(await req("session"))).account,null);
@@ -88,3 +89,68 @@ const duplicate=await req("signup",{...details,username:"other_name"});assert.eq
 const wrongCase=await req("password-login",{email:details.email.toUpperCase(),passwordProof:details.passwordProof});assert.equal(wrongCase.status,200);
 assert.equal((await req("delete",{confirm:true},newCookie)).status,200);assert.equal(sql.prepare("SELECT count(*) AS n FROM reader_profiles").get().n,0);assert.equal(sql.prepare("SELECT count(*) AS n FROM reader_notifications").get().n,0);
 console.log("Registration tests passed: code email, wrong code, resend, one-time verification, password login, 20 distinct real books, saved onboarding stage, reading goal, progress, inbox, and deletion.");
+
+
+// Community tests run solely in this in-memory SQLite test database. No live accounts, emails or ratings.
+const sessionFor=async (readerId,email)=>{
+ const token=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");
+ const digest=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token))).toString("hex");
+ sql.prepare("INSERT INTO reader_accounts(id,email,created_at) VALUES(?,?,?)").run(readerId,email,Date.now());
+ sql.prepare("INSERT INTO reader_sessions(token_hash,reader_id,expires_at) VALUES(?,?,?)").run(digest,readerId,Date.now()+60000);
+ return "pbh_reader_session="+token;
+};
+const c1=await sessionFor("synthetic-1","synthetic-one@example.invalid"),c2=await sessionFor("synthetic-2","synthetic-two@example.invalid");
+const reviewEndpoint="community-reviews?book="+encodeURIComponent(ids[0]);
+const average=async()=> (await body(await req("community"))).averages[ids[0]];
+assert.equal(await average(),undefined);
+assert.equal((await req("community-rate",{id:ids[0],rating:5})).status,401);
+assert.equal((await req("community-review",{id:ids[0],publish:true,review:"Hello"})).status,401);
+assert.equal((await req("community-rate",{id:ids[0],rating:5},c1,"https://untrusted.example")).status,403);
+assert.equal((await req("community-rate",{id:"missing",rating:5},c1)).status,404);
+assert.equal((await req("community-rate",{id:ids[0],rating:4.5},c1)).status,400);
+assert.equal((await req("community-rate",{id:ids[0],rating:6},c1)).status,400);
+assert.equal((await req("book",{id:ids[0],rating:1,review:"This is a private draft."},c1)).status,200);
+assert.equal(await average(),undefined);
+assert.deepEqual((await body(await req(reviewEndpoint))).reviews,[]);
+assert.equal((await body(await req("community-rate",{id:ids[0],rating:5},c1))).average,5);
+assert.equal(await average(),5);
+assert.equal((await body(await req("community-rate",{id:ids[0],rating:4},c2))).average,4.5);
+assert.equal(await average(),4.5);
+assert.equal((await body(await req("community-rate",{id:ids[0],rating:3},c2))).average,4);
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_public_ratings WHERE book_id=?").get(ids[0]).n,2);
+const publicRatingResponse=await body(await req("community"));
+assert.deepEqual(Object.keys(publicRatingResponse),["ok","averages"]);
+assert.equal((await req("community-review",{id:ids[0],publish:true,review:"  "},c1)).status,400);
+const firstReview=await req("community-review",{id:ids[0],publish:true,review:"A thoughtful and engaging read."},c1);
+assert.equal(firstReview.status,200);
+const firstReviewResponse=await body(firstReview);
+assert.equal(firstReviewResponse.state.publishedReviews[ids[0]].body,"A thoughtful and engaging read.");
+let guestReviews=await body(await req(reviewEndpoint));
+assert.equal(guestReviews.reviews.length,1);
+assert.equal(guestReviews.reviews[0].rating,5);
+assert.equal(guestReviews.reviews[0].body,"A thoughtful and engaging read.");
+assert.deepEqual(Object.keys(guestReviews.reviews[0]).sort(),["body","id","rating","updatedAt"]);
+assert(!JSON.stringify(guestReviews).includes("synthetic-one@example.invalid"));
+assert(!JSON.stringify(guestReviews).includes("synthetic-1"));
+assert(!JSON.stringify(guestReviews).includes("private draft"));
+assert.equal((await body(await req(reviewEndpoint,undefined,c2))).reviews[0].body,"A thoughtful and engaging read.");
+await req("community-review",{id:ids[0],publish:true,review:"An edited public review."},c1);
+guestReviews=await body(await req(reviewEndpoint));assert.equal(guestReviews.reviews.length,1);assert.equal(guestReviews.reviews[0].body,"An edited public review.");
+assert.equal((await req("community-review",{id:ids[0],publish:true,review:"A second reader's review."},c2)).status,200);
+assert.equal((await body(await req(reviewEndpoint))).reviews.length,2);
+assert.deepEqual((await body(await req("community-reviews?book="+encodeURIComponent(ids[1])))).reviews,[]);
+assert.equal((await req("community-review",{id:ids[0],publish:false},c1)).status,200);
+assert.equal((await body(await req(reviewEndpoint))).reviews.length,1);
+assert.equal((await body(await req("session",undefined,c1))).state.reviews[ids[0]],"An edited public review.");
+const hiddenId=(await body(await req(reviewEndpoint))).reviews[0].id;
+sql.prepare("UPDATE reader_public_reviews SET hidden=1 WHERE id=?").run(hiddenId);
+assert.equal((await body(await req(reviewEndpoint))).reviews.length,0);
+assert.equal((await req("community-review",{id:ids[0],publish:true,review:"Try to republish"},c2)).status,403);
+assert.equal((await req("community-rate",{id:ids[0],rating:null},c2)).status,200);
+assert.equal(await average(),5);
+assert.equal((await req("delete",{confirm:true},c1)).status,200);
+assert.equal(await average(),undefined);
+assert.equal((await req("delete",{confirm:true},c2)).status,200);
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_public_reviews").get().n,0);
+assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM reader_public_ratings").get().n,0);
+console.log("Public community tests passed: guest reads; authenticated writes; no count, email or account ID disclosure; 5 + 4 = 4.5; one vote per reader; private drafts stay private; publish/edit/unpublish; moderation; deletion.");

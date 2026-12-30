@@ -301,3 +301,44 @@ progress::-moz-progress-bar{background:var(--green)}
  .account a:last-child{padding:5px 6px}
 }
 @media(max-width:390px){.reading-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup-fields{grid-template-columns:1fr}.setup-panel{padding:15px}.setup-heading h1{font-size:32px}}
+
+/* Shared community ratings, distinct from a reader's personal voting controls. */
+.book-stars.community-stars{gap:2px;align-items:center}
+.community-stars .star-glyph,.personal-stars .star-glyph,.review-vote .star-glyph{display:inline-block;position:relative;line-height:1;font-family:Arial,sans-serif;font-style:normal;font-weight:400;white-space:nowrap;font-size:inherit}
+.star-glyph .star-base{color:#baad9a}
+.star-glyph .star-solid{position:absolute;inset:0 auto 0 0;width:var(--fill,0%);overflow:hidden;color:#ab772a}
+.community-stars button{font-size:18px;width:20px;height:26px;flex:0 0 20px;color:var(--gold);border-radius:3px}
+.community-stars button:hover .star-base,.community-stars button:focus-visible .star-base{color:#986526}
+.community-stars button:hover .star-solid,.community-stars button:focus-visible .star-solid{width:100%}
+.rating-number{color:var(--muted);font-size:12px;line-height:1;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:4px}
+.detail-stars{font-size:27px;gap:3px}
+.detail-stars .readonly-star{display:inline-flex;align-items:center;font-size:27px}
+.detail-stars .rating-number{font-size:16px;margin-left:8px;color:var(--ink)}
+.review-panel{margin-top:24px}
+.review-panel h2{margin-bottom:16px}
+.public-review-list{border-top:1px solid var(--line);margin:10px 0 20px}
+.public-review{padding:18px 0;border-bottom:1px solid var(--line)}
+.review-head{display:flex;align-items:center;gap:10px}
+.review-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#e5ece9;color:var(--green);font-weight:600}
+.review-head strong{font-size:14px;font-weight:600;color:var(--green)}
+.review-head time{display:block;font-size:12px;color:var(--muted)}
+.review-vote{margin-left:auto;display:flex;gap:2px;color:var(--gold);font-size:16px}
+.public-review-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:13px 0 10px}
+.report-review{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.reader-review-editor{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.review-editor h3{margin:0 0 5px;font-family:var(--sans);font-size:15px;font-weight:600}
+.review-editor .personal-stars{margin-bottom:4px}
+.review-note{font-size:13px;color:var(--muted);line-height:1.6}
+.review-editor label{display:block;font-weight:600;margin-top:15px}
+.review-editor textarea{width:100%;min-height:112px;resize:vertical;margin-top:7px}
+.review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:12px}
+.review-signin .review-join{display:inline-block;margin-left:12px;text-decoration:underline;text-underline-offset:3px}
+.remove-rating{font-size:12px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ .community-stars button{font-size:15px;width:16px;flex-basis:16px;height:25px}
+ .book-stars.community-stars{gap:1px}
+ .rating-number{font-size:10px;margin-left:2px}
+ .detail-stars .readonly-star{font-size:24px}
+ .detail-stars .rating-number{font-size:14px;margin-left:6px}
+ .review-head{flex-wrap:wrap}
+}
