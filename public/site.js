@@ -176,9 +176,14 @@
     $$("[data-copy-template],[data-copy]").forEach(btn => btn.addEventListener("click", async () => {
       const src = btn.dataset.copy ? $(btn.dataset.copy) : $$("[data-template]").find(p => !p.hidden);
       const text = src.value !== undefined && src.tagName !== "PRE" ? src.value : src.textContent;
-      try { await navigator.clipboard.writeText(text); }
-      catch (_) { const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); }
-      const old = btn.textContent; btn.textContent = T.copied;
+      let copied = false;
+      try { await navigator.clipboard.writeText(text); copied = true; }
+      catch (_) {
+        if (src.tagName === "TEXTAREA" || src.tagName === "INPUT") { src.focus(); src.select(); }
+        else { const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+        try { copied = document.execCommand("copy"); } catch (_) { copied = false; }
+      }
+      const old = btn.textContent; btn.textContent = copied ? T.copied : (document.documentElement.lang === "fr" ? "Sélectionnez et copiez le texte" : "Select and copy the text");
       setTimeout(() => { btn.textContent = old; }, 2200);
     }));
 
