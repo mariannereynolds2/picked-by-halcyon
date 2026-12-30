@@ -1,4 +1,4 @@
-/* Passwordless reader accounts for the isolated redesign preview.
+/* Verified reader accounts for the isolated redesign preview.
    No production PBH_DB reads/writes; all private data is scoped to a verified session. */
 const FROM="Picked by Halcyon <kate@support.halcyonliterary.com>";
 const COOKIE="pbh_reader_session";
@@ -23,16 +23,37 @@ async function auth(req,db){
  return account?{...account,session}:null;
 }
 async function state(db,id){
- const [books,authors]=await db.batch([
+ const [books,authors,notifications,goalRows]=await db.batch([
    db.prepare("SELECT book_id,shelf,rating,review FROM reader_book_state WHERE reader_id=?").bind(id),
-   db.prepare("SELECT author_id FROM reader_follows WHERE reader_id=?").bind(id)
+   db.prepare("SELECT author_id FROM reader_follows WHERE reader_id=?").bind(id),
+   db.prepare("SELECT id,message,created_at,seen FROM reader_notifications WHERE reader_id=? ORDER BY created_at DESC LIMIT 30").bind(id),
+   db.prepare("SELECT COUNT(*) AS n FROM reader_goal_reads r JOIN reader_profiles p ON p.reader_id=r.reader_id AND p.goal_year=r.year WHERE r.reader_id=?").bind(id)
  ]);
  const saved={},ratings={},reviews={},following={};
  for(const row of books.results){if(row.shelf)saved[row.book_id]=row.shelf;if(row.rating)ratings[row.book_id]=row.rating;if(row.review)reviews[row.book_id]=row.review}
  for(const row of authors.results)following[row.author_id]=true;
- return {saved,ratings,reviews,following};
+ return {saved,ratings,reviews,following,notifications:notifications.results,goalRead:Number(goalRows.results[0]?.n||0)};
 }
-const profile=a=>({email:a.email,name:a.display_name||""});
+const GENRES=["Romance","Fantasy","Mystery & Thriller","Historical Fiction","Literary Fiction","Horror & Science Fiction","Young Adult","Nonfiction","Memoir & Biography","Faith & Spirituality"];
+const enc=new TextEncoder();
+const validProof=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+async function keyed(secret,message){
+ const key=await crypto.subtle.importKey("raw",enc.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ return hex(await crypto.subtle.sign("HMAC",key,enc.encode(message)));
+}
+function equal(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
+function code6(){const v=new Uint32Array(1);do{crypto.getRandomValues(v)}while(v[0]>=4294000000);return String(v[0]%1000000).padStart(6,"0")}
+async function profile(db,a){const p=await db.prepare("SELECT first_name,last_name,username,genres,stage,goal,goal_year FROM reader_profiles WHERE reader_id=?").bind(a.id).first();
+ return {email:a.email,name:a.display_name||"",firstName:p?.first_name||"",lastName:p?.last_name||"",username:p?.username||"",genres:p?JSON.parse(p.genres):[],stage:p?.stage||"legacy",goal:p?.goal||null,goalYear:p?.goal_year||null};
+}
+async function sessionResponse(db,a){const raw=token();await db.prepare("INSERT INTO reader_sessions(token_hash,reader_id,expires_at) VALUES(?,?,?)").bind(await hash(raw),a.id,Date.now()+TTL).run();return json({ok:true,account:await profile(db,a),state:await state(db,a.id)},200,{"Set-Cookie":cookie(raw)})}
+async function attempt(db,req,email,kind,maxEmail,maxIP,windowMs=3600000){
+ const now=Date.now();const [eh,ih]=await Promise.all([hash(kind+":email:"+email),hash(kind+":ip:"+(req.headers.get("CF-Connecting-IP")||"unknown"))]);
+ const r=await db.prepare("INSERT INTO reader_login_attempts(id,email_hash,ip_hash,created_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM reader_login_attempts WHERE email_hash=? AND created_at>?)<? AND (SELECT COUNT(*) FROM reader_login_attempts WHERE ip_hash=? AND created_at>?)<?").bind(crypto.randomUUID(),eh,ih,now,eh,now-windowMs,maxEmail,ih,now-windowMs,maxIP).run();
+ return !!r.meta.changes;
+}
+function notification(db,id,message){return db.prepare("INSERT INTO reader_notifications(id,reader_id,message,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),id,message,Date.now())}
+
 export async function onRequest({request:req,env,params}){
  const action=String(params.action||""),db=env.READER_DB,origin=new URL(req.url).origin;
  if(!db)return err("Reader accounts are not configured on this deployment.",503);
@@ -43,15 +64,77 @@ export async function onRequest({request:req,env,params}){
  try{
    if(action==="session"&&req.method==="GET"){
      const a=await auth(req,db);
-     return json({ok:true,account:a?profile(a):null,state:a?await state(db,a.id):null});
+     return json({ok:true,account:a?await profile(db,a):null,state:a?await state(db,a.id):null});
    }
    if(req.method!=="POST")return err("Method not allowed.",405);
    const b=await readBody(req);
    if(!b||typeof b!=="object"||Array.isArray(b))return err("Invalid request.");
+   if(action==="signup"){
+     if(!env.READER_AUTH_SECRET||!env.RESEND_API_KEY)return err("Registration is temporarily unavailable.",503);
+     const email=emailValue(b.email),first=str(b.firstName,60),last=str(b.lastName,60),username=str(b.username,24).toLowerCase();
+     const genres=Array.isArray(b.genres)?[...new Set(b.genres)]:[];
+     if(!validEmail(email)||!first||!last||!(/^[a-z0-9_]{3,24}$/).test(username)||!validProof(b.passwordProof)||!genres.length||genres.some(v=>!GENRES.includes(v)))return err("Check your name, username, email, password and genres.");
+     if(!await attempt(db,req,email,"signup",3,15))return err("Please wait before requesting another verification code.",429);
+     const existing=await db.prepare("SELECT p.reader_id FROM reader_profiles p JOIN reader_accounts a ON a.id=p.reader_id WHERE a.email=? OR p.username=?").bind(email,username).first();
+     if(existing)return err("These registration details are unavailable. Sign in or choose another username.",409);
+     const challenge=token(),challengeHash=await hash(challenge),salt=token(),code=code6(),now=Date.now();
+     // The browser applies PBKDF2-SHA256 (600,000 iterations) before HTTPS transmission.
+     // A unique server salt and private pepper protect stored verifiers. Neither password nor proof is stored.
+     const verifier=await keyed(env.READER_AUTH_SECRET,"pbh-password-v1:"+salt+":"+email+":"+b.passwordProof);
+     const codeHash=await keyed(env.READER_AUTH_SECRET,"pbh-otp:"+challenge+":"+code);
+     await db.batch([
+       db.prepare("DELETE FROM reader_registration WHERE expires_at<? OR email=?").bind(now,email),
+       db.prepare("DELETE FROM reader_login_attempts WHERE created_at<?").bind(now-3600000),
+       db.prepare("INSERT INTO reader_registration(challenge_hash,email,first_name,last_name,username,password_salt,password_verifier,genres,code_hash,expires_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(challengeHash,email,first,last,username,salt,verifier,JSON.stringify(genres),codeHash,now+15*60000,now)
+     ]);
+     const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:FROM,to:[email],subject:"Your Picked by Halcyon verification code",text:"Your verification code is "+code+". It expires in 15 minutes. If you did not request an account, ignore this email.",html:'<div style="font-family:Arial,sans-serif;color:#23474a"><h2>Confirm your reader account</h2><p>Your verification code is:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold">'+code+'</p><p>Enter this code on Picked by Halcyon within 15 minutes. If you did not request an account, ignore this email.</p></div>'})});
+     if(!sent.ok){await db.prepare("DELETE FROM reader_registration WHERE challenge_hash=?").bind(challengeHash).run();return err("We couldn't send the code. Please try again later.",503)}
+     return json({ok:true,challenge,email,expiresIn:900});
+   }
+   if(action==="resend-code"){
+     if(!env.READER_AUTH_SECRET||!env.RESEND_API_KEY||!validToken(b.challenge))return err("Start registration again.");
+     const now=Date.now(),ch=await hash(b.challenge);
+     const pending=await db.prepare("SELECT email FROM reader_registration WHERE challenge_hash=? AND expires_at>?").bind(ch,now).first();
+     if(!pending)return err("This registration has expired. Change your details to start again.");
+     if(!await attempt(db,req,pending.email,"signup",3,15))return err("Please wait before requesting another verification code.",429);
+     const code=code6(),digest=await keyed(env.READER_AUTH_SECRET,"pbh-otp:"+b.challenge+":"+code);
+     await db.prepare("UPDATE reader_registration SET code_hash=?,attempts=0,expires_at=? WHERE challenge_hash=?").bind(digest,now+15*60000,ch).run();
+     const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:FROM,to:[pending.email],subject:"Your new Picked by Halcyon verification code",text:"Your verification code is "+code+". It expires in 15 minutes. If you did not request an account, ignore this email."})});
+     if(!sent.ok)return err("We couldn't send the code. Please try again later.",503);
+     return json({ok:true});
+   }
+   if(action==="verify-code"){
+     if(!env.READER_AUTH_SECRET||!validToken(b.challenge)||typeof b.code!=="string"||!/^\d{6}$/.test(b.code))return err("Enter the six-digit verification code.");
+     const now=Date.now(),ch=await hash(b.challenge);
+     const pending=await db.prepare("UPDATE reader_registration SET attempts=attempts+1 WHERE challenge_hash=? AND expires_at>? AND attempts<5 RETURNING *").bind(ch,now).first();
+     if(!pending)return err("This code has expired or reached its attempt limit. Start registration again.",400);
+     if(!equal(pending.code_hash,await keyed(env.READER_AUTH_SECRET,"pbh-otp:"+b.challenge+":"+b.code)))return err("That code is incorrect. Try again.");
+     const consumed=await db.prepare("DELETE FROM reader_registration WHERE challenge_hash=? RETURNING challenge_hash").bind(ch).first();
+     if(!consumed)return err("This code has already been used.");
+     const existing=await db.prepare("SELECT p.reader_id FROM reader_profiles p JOIN reader_accounts a ON a.id=p.reader_id WHERE a.email=? OR p.username=?").bind(pending.email,pending.username).first();
+     if(existing)return err("These registration details are unavailable. Sign in instead.",409);
+     const reader=await db.prepare("INSERT INTO reader_accounts(id,email,display_name,created_at) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET email=excluded.email RETURNING id,email,display_name").bind(crypto.randomUUID(),pending.email,pending.first_name+" "+pending.last_name,now).first();
+     await db.batch([
+       db.prepare("INSERT INTO reader_profiles(reader_id,first_name,last_name,username,password_salt,password_verifier,genres,verified_at) VALUES(?,?,?,?,?,?,?,?)").bind(reader.id,pending.first_name,pending.last_name,pending.username,pending.password_salt,pending.password_verifier,pending.genres,now),
+       db.prepare("UPDATE reader_accounts SET display_name=? WHERE id=?").bind(pending.first_name+" "+pending.last_name,reader.id),
+       notification(db,reader.id,"Your reader account is verified. Welcome to Picked by Halcyon!")
+     ]);
+     return sessionResponse(db,{...reader,display_name:pending.first_name+" "+pending.last_name});
+   }
+   if(action==="password-login"){
+     if(!env.READER_AUTH_SECRET)return err("Sign-in is temporarily unavailable.",503);
+     const email=emailValue(b.email);if(!validEmail(email)||!validProof(b.passwordProof))return err("Enter your email and password.");
+     if(!await attempt(db,req,email,"password",8,40,15*60000))return err("Too many sign-in attempts. Please wait or use an email sign-in link.",429);
+     const reader=await db.prepare("SELECT a.id,a.email,a.display_name,p.password_salt,p.password_verifier FROM reader_accounts a JOIN reader_profiles p ON p.reader_id=a.id WHERE a.email=?").bind(email).first();
+     const computed=await keyed(env.READER_AUTH_SECRET,"pbh-password-v1:"+(reader?.password_salt||"unavailable")+":"+email+":"+b.passwordProof);
+     if(!reader||!equal(reader.password_verifier,computed))return err("Email or password is incorrect.",401);
+     return sessionResponse(db,reader);
+   }
    if(action==="request-link"){
      const email=emailValue(b.email);
      if(!validEmail(email))return err("Enter a valid email address.");
      if(!env.RESEND_API_KEY)return err("Sign-in email is not configured.",503);
+     if(!await db.prepare("SELECT id FROM reader_accounts WHERE email=?").bind(email).first())return json({ok:true,message:"If an account exists for this email, check your inbox for a sign-in link."});
      const now=Date.now(),ip=req.headers.get("CF-Connecting-IP")||"unknown";
      const [eh,ih]=await Promise.all([hash("email:"+email),hash("ip:"+ip)]);
      const res=await db.prepare("INSERT INTO reader_login_attempts(id,email_hash,ip_hash,created_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM reader_login_attempts WHERE email_hash=? AND created_at>?)<3 AND (SELECT COUNT(*) FROM reader_login_attempts WHERE ip_hash=? AND created_at>?)<10").bind(crypto.randomUUID(),eh,ih,now,eh,now-3600000,ih,now-3600000).run();
@@ -73,9 +156,9 @@ export async function onRequest({request:req,env,params}){
      const now=Date.now();
      const link=await db.prepare("DELETE FROM reader_login_links WHERE token_hash=? AND expires_at>? RETURNING email").bind(await hash(b.token),now).first();
      if(!link)return err("This sign-in link has expired or already been used. Request a new one.",400);
-     const reader=await db.prepare("INSERT INTO reader_accounts(id,email,created_at) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET email=excluded.email RETURNING id,email,display_name").bind(crypto.randomUUID(),link.email,now).first();
-     const raw=token();await db.prepare("INSERT INTO reader_sessions(token_hash,reader_id,expires_at) VALUES(?,?,?)").bind(await hash(raw),reader.id,now+TTL).run();
-     return json({ok:true,account:profile(reader),state:await state(db,reader.id)},200,{"Set-Cookie":cookie(raw)});
+     const reader=await db.prepare("SELECT id,email,display_name FROM reader_accounts WHERE email=?").bind(link.email).first();
+     if(!reader)return err("Account not found. Please register.",404);
+     return sessionResponse(db,reader);
    }
    const a=await auth(req,db);
    if(action==="logout"){
@@ -85,12 +168,43 @@ export async function onRequest({request:req,env,params}){
    if(!a)return err("Please sign in to your reader account.",401);
    if(action==="profile"){
      const name=str(b.name,80);await db.prepare("UPDATE reader_accounts SET display_name=? WHERE id=?").bind(name,a.id).run();
-     return json({ok:true,account:{email:a.email,name}});
+     return json({ok:true,account:await profile(db,{...a,display_name:name})});
    }
    if(action==="delete"){
      if(b.confirm!==true)return err("Confirm account deletion.");
-     await db.batch([db.prepare("DELETE FROM reader_login_links WHERE email=?").bind(a.email),db.prepare("DELETE FROM reader_accounts WHERE id=?").bind(a.id)]);
+     await db.batch([db.prepare("DELETE FROM reader_login_links WHERE email=?").bind(a.email),db.prepare("DELETE FROM reader_registration WHERE email=?").bind(a.email),db.prepare("DELETE FROM reader_accounts WHERE id=?").bind(a.id)]);
      return json({ok:true},200,{"Set-Cookie":cookie("")});
+   }
+   if(action==="onboard-start"){
+     await db.prepare("UPDATE reader_profiles SET stage='books' WHERE reader_id=? AND stage='confirmed'").bind(a.id).run();
+     return json({ok:true,account:await profile(db,a),state:await state(db,a.id)});
+   }
+   if(action==="onboard-books"){
+     const p=await profile(db,a);if(p.stage!=="books")return err("Finish the preceding onboarding step first.",409);
+     const ids=Array.isArray(b.ids)?[...new Set(b.ids)]:[];
+     if(ids.length<20||ids.length>138||ids.some(id=>typeof id!=="string"||id.length>100))return err("Select at least 20 different books you have read.");
+     const stored=JSON.stringify(ids);
+     const count=await db.prepare("SELECT COUNT(*) AS n FROM reader_catalog_books WHERE id IN (SELECT value FROM json_each(?))").bind(stored).first();
+     if(Number(count.n)!==ids.length)return err("One of the selected books was not found.");
+     await db.batch([
+       db.prepare("INSERT INTO reader_book_state(reader_id,book_id,shelf) SELECT ?,id,'read' FROM reader_catalog_books WHERE id IN (SELECT value FROM json_each(?)) ON CONFLICT(reader_id,book_id) DO UPDATE SET shelf='read'").bind(a.id,stored),
+       db.prepare("UPDATE reader_profiles SET stage='goal' WHERE reader_id=? AND stage='books'").bind(a.id)
+     ]);
+     return json({ok:true,account:await profile(db,a),state:await state(db,a.id)});
+   }
+   if(action==="goal"){
+     const p=await profile(db,a),year=new Date().getUTCFullYear();
+     if(!["goal","complete"].includes(p.stage))return err("Select your previously read books first.",409);
+     if(!Number.isInteger(b.goal)||b.goal<1||b.goal>1000||!Number.isInteger(b.year)||![year,year+1].includes(b.year))return err("Enter a reading goal between 1 and 1,000 books for this year or next year.");
+     await db.batch([
+       db.prepare("UPDATE reader_profiles SET goal=?,goal_year=?,stage='complete' WHERE reader_id=?").bind(b.goal,b.year,a.id),
+       notification(db,a.id,"Your "+b.year+" reading goal is set: "+b.goal+" books.")
+     ]);
+     return json({ok:true,account:await profile(db,a),state:await state(db,a.id)});
+   }
+   if(action==="notifications-read"){
+     await db.prepare("UPDATE reader_notifications SET seen=1 WHERE reader_id=?").bind(a.id).run();
+     return json({ok:true,state:await state(db,a.id)});
    }
    if(action==="book"){
      const id=str(b.id,100);
@@ -101,6 +215,13 @@ export async function onRequest({request:req,env,params}){
         (hasReview&&(typeof b.review!=="string"||b.review.length>4000)))return err("Invalid book update.");
      if(!hasShelf&&!hasRating&&!hasReview)return err("No update provided.");
      const statements=[db.prepare("INSERT OR IGNORE INTO reader_book_state(reader_id,book_id) VALUES(?,?)").bind(a.id,id)];
+     if(hasShelf){
+       const p=await profile(db,a),year=new Date().getUTCFullYear(),previous=await db.prepare("SELECT shelf FROM reader_book_state WHERE reader_id=? AND book_id=?").bind(a.id,id).first();
+       if(p.stage==="complete"&&p.goalYear===year){
+         if(b.shelf==="read"&&previous?.shelf!=="read")statements.push(db.prepare("INSERT OR IGNORE INTO reader_goal_reads(reader_id,book_id,year) VALUES(?,?,?)").bind(a.id,id,year));
+         else if(b.shelf!=="read")statements.push(db.prepare("DELETE FROM reader_goal_reads WHERE reader_id=? AND book_id=? AND year=?").bind(a.id,id,year));
+       }
+     }
      if(hasShelf)statements.push(db.prepare("UPDATE reader_book_state SET shelf=? WHERE reader_id=? AND book_id=?").bind(b.shelf,a.id,id));
      if(hasRating)statements.push(db.prepare("UPDATE reader_book_state SET rating=? WHERE reader_id=? AND book_id=?").bind(b.rating,a.id,id));
      if(hasReview)statements.push(db.prepare("UPDATE reader_book_state SET review=? WHERE reader_id=? AND book_id=?").bind(b.review.trim(),a.id,id));
