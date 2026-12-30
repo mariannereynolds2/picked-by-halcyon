@@ -15,7 +15,7 @@ const getToken=req=>(req.headers.get("Cookie")||"").split(/;\s*/).find(s=>s.star
 const str=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const emailValue=v=>typeof v==="string"?v.trim().toLowerCase():"";
 const validEmail=e=>e.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e);
-async function readBody(req){let body=await req.text();if(body.length>10000)throw Error("body_too_large");try{return JSON.parse(body)}catch{return {}}}
+async function readBody(req,limit=10000){let body=await req.text();if(body.length>limit)throw Error("body_too_large");try{return JSON.parse(body)}catch{return {}}}
 async function auth(req,db){
  const raw=getToken(req);if(!validToken(raw))return null;
  const session=await hash(raw);
@@ -58,7 +58,7 @@ async function attempt(db,req,email,kind,maxEmail,maxIP,windowMs=3600000){
  return !!r.meta.changes;
 }
 function notification(db,id,message){return db.prepare("INSERT INTO reader_notifications(id,reader_id,message,created_at) VALUES(?,?,?,?)").bind(crypto.randomUUID(),id,message,Date.now())}
-// The public endpoints never return reader IDs, profile names, email addresses or vote counts.
+// Public endpoints expose selected opt-in profile information, usernames on explicitly attributed reviews, like totals and anonymous rating averages. Never expose reader IDs or email addresses.
 async function communityAverage(db,id){
  const row=await db.prepare("SELECT ROUND(AVG(rating),1) AS average FROM reader_public_ratings WHERE book_id=?").bind(id).first();
  return row?.average==null?null:Number(row.average);
@@ -68,9 +68,18 @@ async function communityAverages(db){
  return Object.fromEntries(results.map(r=>[r.book_id,Number(r.average)]));
 }
 const REVIEW_PAGE_SIZE=20;
-async function communityReviews(db,id,page=0){
- const {results}=await db.prepare("SELECT r.id,r.body,r.updated_at,v.rating FROM reader_public_reviews r LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id WHERE r.book_id=? AND r.hidden=0 ORDER BY r.updated_at DESC,r.id DESC LIMIT ? OFFSET ?").bind(id,REVIEW_PAGE_SIZE+1,page*REVIEW_PAGE_SIZE).all();
- return {reviews:results.slice(0,REVIEW_PAGE_SIZE).map(r=>({id:r.id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating)})),hasMore:results.length>REVIEW_PAGE_SIZE};
+async function profileDetails(db,id){
+ const p=await db.prepare("SELECT bio,interests,avatar,public_profile FROM reader_profile_details WHERE reader_id=?").bind(id).first();
+ return {bio:p?.bio||"",interests:p?JSON.parse(p.interests):[],avatar:p?.avatar||null,publicProfile:!!p?.public_profile};
+}
+function validAvatar(v){
+ if(v===null)return true;
+ if(typeof v!=="string"||v.length>180000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))return false;
+ try{const b=atob(v.slice(23));return b.length>4&&b.charCodeAt(0)===255&&b.charCodeAt(1)===216&&b.charCodeAt(b.length-2)===255&&b.charCodeAt(b.length-1)===217}catch{return false}
+}
+async function communityReviews(db,id,page=0,viewer=null){
+ const {results}=await db.prepare("SELECT r.id,r.body,r.updated_at,v.rating,CASE WHEN x.review_id IS NOT NULL THEN p.username END AS username,CASE WHEN x.review_id IS NOT NULL AND d.public_profile=1 THEN 1 ELSE 0 END AS profile_public,(SELECT COUNT(*) FROM reader_review_likes l WHERE l.review_id=r.id) AS likes,EXISTS(SELECT 1 FROM reader_review_likes l WHERE l.review_id=r.id AND l.reader_id=?) AS liked,r.reader_id=? AS mine FROM reader_public_reviews r LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id LEFT JOIN reader_review_attribution x ON x.review_id=r.id LEFT JOIN reader_profiles p ON p.reader_id=r.reader_id LEFT JOIN reader_profile_details d ON d.reader_id=r.reader_id WHERE r.book_id=? AND r.hidden=0 ORDER BY r.updated_at DESC,r.id DESC LIMIT ? OFFSET ?").bind(viewer,viewer,id,REVIEW_PAGE_SIZE+1,page*REVIEW_PAGE_SIZE).all();
+ return {reviews:results.slice(0,REVIEW_PAGE_SIZE).map(r=>({id:r.id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating),username:r.username||null,profilePublic:!!r.profile_public,likes:Number(r.likes),likedByMe:!!r.liked,mine:!!r.mine})),hasMore:results.length>REVIEW_PAGE_SIZE};
 }
 async function validCommunityBook(db,id){return typeof id==="string"&&id.length>0&&id.length<=100&&!!await db.prepare("SELECT id FROM reader_catalog_books WHERE id=?").bind(id).first()}
 
@@ -90,14 +99,25 @@ export async function onRequest({request:req,env,params}){
      const params=new URL(req.url).searchParams,id=params.get("book"),page=Number(params.get("page")||0);
      if(!await validCommunityBook(db,id))return err("Book not found.",404);
      if(!Number.isInteger(page)||page<0||page>10000)return err("Invalid review page.");
-     return json({ok:true,...await communityReviews(db,id,page)});
+     const a=await auth(req,db);return json({ok:true,...await communityReviews(db,id,page,a?.id||null)});
+   }
+   if(action==="public-profile"&&req.method==="GET"){
+     const username=new URL(req.url).searchParams.get("username")||"";
+     if(!/^[a-z0-9_]{3,24}$/.test(username))return err("Reader profile not found.",404);
+     const p=await db.prepare("SELECT p.username,p.genres,a.display_name,d.bio,d.interests,d.avatar FROM reader_profiles p JOIN reader_accounts a ON a.id=p.reader_id JOIN reader_profile_details d ON d.reader_id=p.reader_id WHERE p.username=? AND d.public_profile=1").bind(username).first();
+     if(!p)return err("This reader profile is private or unavailable.",404);
+     return json({ok:true,reader:{username:p.username,name:p.display_name||"",genres:JSON.parse(p.genres),bio:p.bio,interests:JSON.parse(p.interests),avatar:p.avatar}});
+   }
+   if(action==="profile-details"&&req.method==="GET"){
+     const a=await auth(req,db);if(!a)return err("Please sign in to your reader account.",401);
+     return json({ok:true,details:await profileDetails(db,a.id)});
    }
    if(action==="session"&&req.method==="GET"){
      const a=await auth(req,db);
      return json({ok:true,account:a?await profile(db,a):null,state:a?await state(db,a.id):null});
    }
    if(req.method!=="POST")return err("Method not allowed.",405);
-   const b=await readBody(req);
+   const b=await readBody(req,action==="profile-details"?200000:10000);
    if(!b||typeof b!=="object"||Array.isArray(b))return err("Invalid request.");
    if(action==="signup"){
      if(!env.READER_AUTH_SECRET||!env.RESEND_API_KEY)return err("Registration is temporarily unavailable.",503);
@@ -196,6 +216,31 @@ export async function onRequest({request:req,env,params}){
      return json({ok:true},200,{"Set-Cookie":cookie("")});
    }
    if(!a)return err("Please sign in to your reader account.",401);
+   if(action==="profile-details"){
+     const p=await profile(db,a),name=str(b.name,80),bio=typeof b.bio==="string"?b.bio.trim():null;
+     const genres=Array.isArray(b.genres)?[...new Set(b.genres)]:null;
+     const interests=Array.isArray(b.interests)&&b.interests.every(i=>typeof i==="string")?[...new Set(b.interests.map(i=>i.trim()).filter(Boolean))]:null;
+     if(!name||bio===null||bio.length>800||!interests||interests.length>12||interests.some(i=>i.length>40)||!genres||genres.some(g=>!GENRES.includes(g))||typeof b.publicProfile!=="boolean"||!validAvatar(b.avatar))return err("Check your profile: a name, bio up to 800 characters, and up to 12 interests (40 characters each). Upload a valid JPEG photo.");
+     if(b.publicProfile&&!p.username)return err("Complete your reader registration before making your profile public.",409);
+     if(!await attempt(db,req,a.email,"profile-details",40,200))return err("Too many profile changes. Please try again later.",429);
+     await db.batch([
+       db.prepare("UPDATE reader_accounts SET display_name=? WHERE id=?").bind(name,a.id),
+       db.prepare("UPDATE reader_profiles SET genres=? WHERE reader_id=?").bind(JSON.stringify(genres),a.id),
+       db.prepare("INSERT INTO reader_profile_details(reader_id,bio,interests,avatar,public_profile,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(reader_id) DO UPDATE SET bio=excluded.bio,interests=excluded.interests,avatar=excluded.avatar,public_profile=excluded.public_profile,updated_at=excluded.updated_at").bind(a.id,bio,JSON.stringify(interests),b.avatar,b.publicProfile?1:0,Date.now())
+     ]);
+     return json({ok:true,account:await profile(db,{...a,display_name:name}),details:await profileDetails(db,a.id)});
+   }
+   if(action==="review-like"){
+     if(typeof b.id!=="string"||b.id.length>100||typeof b.like!=="boolean")return err("Invalid like request.");
+     const review=await db.prepare("SELECT reader_id FROM reader_public_reviews WHERE id=? AND hidden=0").bind(b.id).first();
+     if(!review)return err("This review is no longer available.",404);
+     if(review.reader_id===a.id)return err("You cannot like your own review.",400);
+     if(!await attempt(db,req,a.email,"review-like",180,700))return err("Too many likes. Please try again later.",429);
+     if(b.like)await db.prepare("INSERT OR IGNORE INTO reader_review_likes(review_id,reader_id,created_at) SELECT id,?,? FROM reader_public_reviews WHERE id=? AND hidden=0").bind(a.id,Date.now(),b.id).run();
+     else await db.prepare("DELETE FROM reader_review_likes WHERE review_id=? AND reader_id=?").bind(b.id,a.id).run();
+     const r=await db.prepare("SELECT COUNT(*) AS likes,MAX(reader_id=?) AS liked FROM reader_review_likes WHERE review_id=?").bind(a.id,b.id).first();
+     return json({ok:true,likes:Number(r.likes),likedByMe:!!r.liked});
+   }
    if(action==="profile"){
      const name=str(b.name,80);await db.prepare("UPDATE reader_accounts SET display_name=? WHERE id=?").bind(name,a.id).run();
      return json({ok:true,account:await profile(db,{...a,display_name:name})});
@@ -257,6 +302,7 @@ export async function onRequest({request:req,env,params}){
      if(!await validCommunityBook(db,id))return err("Book not found.",404);
      if(typeof b.publish!=="boolean")return err("Choose whether to publish or remove your review.");
      if(b.publish){
+       const p=await profile(db,a);if(!p.username)return err("Complete your reader registration before publishing a review.",409);
        const review=typeof b.review==="string"?b.review.trim():"";
        if(!review||review.length>4000)return err("Write a review between 1 and 4,000 characters.");
        if(!await attempt(db,req,a.email,"community-review",15,60))return err("Too many review changes. Please try again later.",429);
@@ -267,13 +313,14 @@ export async function onRequest({request:req,env,params}){
        await db.batch([
          db.prepare("INSERT INTO reader_public_reviews(id,reader_id,book_id,body,published_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(reader_id,book_id) DO UPDATE SET body=excluded.body,updated_at=excluded.updated_at WHERE reader_public_reviews.hidden=0").bind(crypto.randomUUID(),a.id,id,review,now,now),
          db.prepare("INSERT OR IGNORE INTO reader_book_state(reader_id,book_id) VALUES(?,?)").bind(a.id,id),
-         db.prepare("UPDATE reader_book_state SET review=? WHERE reader_id=? AND book_id=?").bind(review,a.id,id)
+         db.prepare("UPDATE reader_book_state SET review=? WHERE reader_id=? AND book_id=?").bind(review,a.id,id),
+         db.prepare("INSERT OR IGNORE INTO reader_review_attribution(review_id) SELECT id FROM reader_public_reviews WHERE reader_id=? AND book_id=? AND hidden=0").bind(a.id,id)
        ]);
      }else{
        // Keep the user's private copy. A moderation-hidden record stays hidden.
        await db.prepare("DELETE FROM reader_public_reviews WHERE reader_id=? AND book_id=? AND hidden=0").bind(a.id,id).run();
      }
-     return json({ok:true,state:await state(db,a.id),...await communityReviews(db,id)});
+     return json({ok:true,state:await state(db,a.id),...await communityReviews(db,id,0,a.id)});
    }
    if(action==="book"){
      const id=str(b.id,100);

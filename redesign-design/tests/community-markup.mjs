@@ -18,6 +18,7 @@ assert(!/vote count|ratings count/.test(card));
 const list=show("communityReviewList(book)");
 assert.match(list,/Verified reader/);assert.match(list,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);assert(!list.includes("<script>"));
 assert.match(show("reviewEditor(book)"),/Sign in to review/);assert(!show("reviewEditor(book)").includes("textarea"));
+context.publicReviews[0].username="real_reader";context.publicReviews[0].profilePublic=true;context.publicReviews[0].likes=7;context.publicReviews[0].likedByMe=true;assert.match(show("communityReviewList(book)"),/@real_reader/);assert.match(show("communityReviewList(book)"),/aria-pressed="true"/);assert.match(show("communityReviewList(book)"),/data-review-like="review-ref"/);
 context.account={stage:"complete"};context.local.reviews[book.id]="Private draft";
 assert.match(show("reviewEditor(book)"),/only become public if you publish it/);
 assert.match(show("reviewEditor(book)"),/Publish review/);
