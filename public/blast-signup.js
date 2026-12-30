@@ -12,12 +12,12 @@
     const payload = {
       name: field('name'),
       email: field('email'),
-      subject: 'Book Blast signup | Dec 29, 2026 | ' + title.slice(0, 180),
+      subject: 'Book Blast signup | Jan 1, 2027 | ' + title.slice(0, 180),
       honeypot: field('honeypot'),
       message: [
         'Book: ' + title,
         'Amazon: ' + (field('listing') || 'To follow'),
-        'Campaign: December 29, 2026',
+        'Campaign: January 1, 2027',
         'Fee acknowledged: $25 USD per book. Payment pending.',
         'Notes: ' + (field('pitch') || 'None')
       ].join('\n')
