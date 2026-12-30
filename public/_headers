@@ -9,3 +9,19 @@
   X-Robots-Tag: noindex, nofollow
 /pbh-live.js
   Cache-Control: public, max-age=0, must-revalidate
+/redesign
+  Cache-Control: no-store
+/redesign/
+  Cache-Control: no-store
+/redesign/index.html
+  Cache-Control: no-store
+/redesign/redesign.js
+  Cache-Control: public, max-age=0, must-revalidate
+/redesign/redesign.css
+  Cache-Control: public, max-age=0, must-revalidate
+/redesign/reader-pages.js
+  Cache-Control: public, max-age=0, must-revalidate
+/redesign/reader-profile.js
+  Cache-Control: public, max-age=0, must-revalidate
+/redesign/reader-onboarding.js
+  Cache-Control: public, max-age=0, must-revalidate

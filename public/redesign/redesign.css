@@ -692,3 +692,8 @@ progress::-moz-progress-bar{background:var(--green)}
  .migrated-page .share-grid,.migrated-page .grid,.migrated-page .cards{grid-template-columns:1fr}
  .migrated-page form .two{grid-template-columns:1fr}
 }
+
+/* Keep the author spotlight masthead compact and centered, with book content above the fold. */
+.migrated-page.spotlight .imprint{display:block;min-height:0;height:auto;padding:26px 20px 29px}
+.migrated-page.spotlight .imprint h1{max-width:none;margin:4px auto 8px;text-align:center}
+.migrated-page.spotlight .imprint p{margin:0 auto;text-align:center}

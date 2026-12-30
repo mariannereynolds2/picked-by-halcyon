@@ -161,6 +161,15 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
  }catch(e){notify(e.message)}finally{busy=false;t.disabled=false}
 });
 document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf||busy)return;busy=true;t.disabled=true;try{await changeBook(t.dataset.shelf,{shelf:t.value==="remove"?null:t.value});notify("Reading list updated");render()}catch(e){notify(e.message);render()}finally{busy=false;t.disabled=false}});
-header();footer();Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]).then(([d])=>{data=enrichCatalog(d);header();render()}).catch(e=>{root.innerHTML='<div class="wrap error">Could not load the catalog. Please refresh.</div>';console.error(e)});
+// A previously cached HTML shell may not yet include the new page script.
+async function bootRedesign(){
+ if(typeof blastLink==="undefined"){
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261230-new-sections2";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+ }
+ header();footer();
+ const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);
+ data=enrichCatalog(d);header();render();
+}
+bootRedesign().catch(e=>{root.innerHTML='<div class="wrap error">Could not load the catalog. Please refresh.</div>';console.error(e)});
 // Email links opened while the same account URL is already displayed change only the fragment.
 window.addEventListener("hashchange",()=>{if(route==="account"&&data.books.length)render()});
