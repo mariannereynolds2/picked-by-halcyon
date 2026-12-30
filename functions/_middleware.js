@@ -1,10 +1,17 @@
 const FOOT_EN="<li><a href=\"/book-blast-2026\">Featured Book Blast authors</a></li><li><a href=\"/book-blast\">Book Blast previews</a></li><li><a href=\"/book-blast-signup\">Paid Book Blast</a></li><li><a href=\"/submit\">Author inquiries</a></li><li><a href=\"/fr/\">En français</a></li><li><a href=\"/share\">Featured author kit</a></li><li><a href=\"/standards\">Editorial standards</a></li>";
 const FOOT_FR="<li><a href=\"/book-blast-2026\">Auteurs du Book Blast</a></li><li><a href=\"/book-blast\">Aperçus du Book Blast</a></li><li><a href=\"/book-blast-signup\">Book Blast payant</a></li><li><a href=\"/submit\">English version</a></li><li><a href=\"/share\">Ressources auteurs</a></li><li><a href=\"/standards\">Critères éditoriaux</a></li>";
-const LINKS=[["/picks","Books","Livres",""],["/genres","Genres","Genres",""],["/authors","Authors","Auteurs",""],["/book-blast-2026","Past Book Blasts","Book Blasts précédents",""],["/about","About","À propos",""],["/#picked-plus","Picked Plus +","Picked Plus +","plus-nav"],["/book-blast-signup","Book Blast ↗","Book Blast ↗","reader-nav-cta"]];
+const LINKS=[["/picks","Books","Livres",""],["/genres","Genres","Genres",""],["/book-club-discussion-questions","Book Club","Club (EN)",""],["/authors","Authors","Auteurs",""],["/book-blast-2026","Past Book Blasts","Book Blasts précédents",""],["/about","About","À propos",""],["/#picked-plus","Picked Plus +","Picked Plus +","plus-nav"],["/book-blast-signup","Book Blast ↗","Book Blast ↗","reader-nav-cta"]];
 function publicPath(path){return path.replace(/\.html$/,"").replace(/\/$/,"")||"/";}
+function readerFooter(path,fr){
+  const current=publicPath(path);
+  const home=current==="/"||current==="/index";
+  const links=[["/picks","Current picks"],["/picks#archive","Past picks"],["/genres","All shelves"],["/book-club-discussion-questions",fr?"Book club discussion questions (EN)":"Book club discussion questions"],["/how-to-choose-a-book-club-book",fr?"Choosing a book club book (EN)":"How to choose a book club book"],["/authors","Authors"]];
+  if(home)links.push(["#picked-plus","Picked Plus membership"],["#reader-newsletter","Free newsletter"]);
+  return links.map(([href,label])=>'<li><a href="'+href+'"'+(fr&&href.startsWith("/book-club")||fr&&href.startsWith("/how-to-choose")?' hreflang="en"':'')+(!href.includes("#")&&publicPath(href)===current?' aria-current="page"':'')+'>'+label+'</a></li>').join("");
+}
 function navigation(path,fr){
   const current=publicPath(path);
-  return LINKS.map(([href,en,french,cls])=>'<a href="'+href+'"'+(cls?' class="'+cls+'"':'')+(publicPath(href)===current?' aria-current="page"':'')+'>'+(fr?french:en)+'</a>').join("");
+  return LINKS.map(([href,en,french,cls])=>'<a href="'+href+'"'+(cls?' class="'+cls+'"':'')+(fr&&href==="/book-club-discussion-questions"?' hreflang="en"':'')+(publicPath(href)===current?' aria-current="page"':'')+'>'+(fr?french:en)+'</a>').join("");
 }
 const SITE_FRAME = `
 /* Shared Halcyon reading-room frame; applied to public pages, not admin or mail previews. */
@@ -61,7 +68,7 @@ body:not(.compact-home) .site-footer .logo-word span{color:#efcdae}
 body:not(.compact-home) .site-footer .bottom{font-size:.73rem}
 @media(min-width:961px){
  body:not(.compact-home) .site-header .nav-toggle{display:none}
- body:not(.compact-home) .site-nav{display:flex;position:static;flex-direction:row;align-items:center;border:0;padding:0;gap:14px;background:transparent;overflow:visible}
+ body:not(.compact-home) .site-nav{display:flex;position:static;flex-direction:row;align-items:center;border:0;padding:0;gap:10px;background:transparent;overflow:visible}
  body:not(.compact-home) .site-nav a{padding:0}
  body:not(.compact-home) .site-nav .plus-nav,body:not(.compact-home) .site-nav .reader-nav-cta{padding:7px 9px}
 }
@@ -111,6 +118,7 @@ export async function onRequest({request,env,next,waitUntil}){
     .on("a.logo > svg",{element(e){e.replace('<img class="brand-symbol" src="/picked-halcyon-mark.png" width="38" height="38" alt="" aria-hidden="true">',{html:true})}})
     .on('link[rel="icon"]',{element(e){e.setAttribute("href","/picked-halcyon-mark.png");e.setAttribute("type","image/png");e.setAttribute("sizes","256x256")}})
     .on("nav.site-nav",{element(e){e.setInnerContent(navigation(path,fr),{html:true})}})
+    .on("footer.site-footer .top > div:nth-child(2) > ul",{element(e){e.setInnerContent(readerFooter(path,fr),{html:true})}})
     .on("footer.site-footer .top > div:nth-child(4) > ul",{element(e){e.setInnerContent(fr?FOOT_FR:FOOT_EN,{html:true})}})
     .on("footer.site-footer .bottom > span:first-child",{element(e){e.setInnerContent("© 2026 Halcyon Literary House.")}})
     .on('meta[name="theme-color"]',{element(e){e.setAttribute("content","#4B2031")}})
