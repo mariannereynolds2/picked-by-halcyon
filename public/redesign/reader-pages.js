@@ -16,8 +16,59 @@ function authorHomePanel(){
  return '<section class="section author-home"><div class="author-home-copy"><h2>For authors</h2><p>Introduce your book to readers through a dedicated spotlight, author profile and Book Blast newsletter feature.</p><a class="button" href="'+url("for-authors")+'">Submit your book</a></div><div class="author-home-price"><span>Book Blast</span><strong>$25</strong><span>USD per book</span><a href="'+url("for-authors")+'">View what’s included</a></div></section>';
 }
 function forAuthorsPage(){
- document.title="For Authors | Picked by Halcyon";
- root.innerHTML='<div class="wrap section for-authors-page"><section class="blast-directory-hero author-submit-hero"><div><h1>Put your book in front of readers.</h1><p>Join the upcoming Book Blast and present your book through a dedicated spotlight on Picked by Halcyon.</p><a href="#author-submission" class="button">Submit your book</a></div></section><section class="section author-package" id="author-submission"><div class="author-package-details"><p class="section-kicker">Book Blast · Paid promotion</p><h2>A complete Book Blast feature.</h2><div class="package-price"><strong>$25</strong><span>USD per book</span></div><p>One payment per book. No extra fees.</p><ul><li><strong>Dedicated website spotlight</strong><span>Your cover, a personal introduction to your book and a retailer link.</span></li><li><strong>Author profile</strong><span>Your portrait, biography and link to your author website.</span></li><li><strong>Book Blast email</strong><span>A feature in the reader newsletter for your confirmed campaign.</span></li><li><strong>Reader discovery</strong><span>Published Book Blast titles join our ongoing collection and appropriate genre shelves.</span></li></ul><p class="author-package-note">Paid promotional placement is identified as sponsored. We do not guarantee sales, rankings or reviews.</p><a href="'+blastLink()+'">Explore published Book Blast spotlights</a></div><div class="author-submit-card"><h2>Submit your book</h2><p>Our team will confirm the campaign, collect your materials and arrange payment. No payment is taken here.</p><form class="page-form" id="author-submission-form">'+pageField("author-name","Author or pen name","text",'required maxlength="160" autocomplete="name"')+pageField("author-email","Contact email","email",'required maxlength="254" autocomplete="email"')+pageField("author-title","Book title","text",'required maxlength="230"')+pageField("author-listing","Book listing link (optional)","url",'maxlength="600" placeholder="https://"')+'<label class="page-field">Tell us about your book<textarea name="pitch" maxlength="1800" rows="4" placeholder="Genre, synopsis or release details"></textarea></label><label class="fee-consent"><input type="checkbox" name="fee" required><span>I understand that participation in Book Blast costs $25 USD per book.</span></label><input name="honeypot" hidden tabindex="-1" autocomplete="off"><button class="button" type="submit">Submit book for consideration</button><p class="form-helper">We use your information to respond to your application. <a href="'+infoLink("privacy")+'">Privacy policy</a>.</p><p class="form-status" role="status" aria-live="polite"></p></form></div></section></div>';
+ document.title="Book Promotion Services for Authors & Pricing | Picked by Halcyon";
+ const description=document.querySelector('meta[name="description"]')||document.createElement("meta");
+ description.name="description";
+ description.content="Compare book promotion prices at Picked by Halcyon. Explore sponsored book placements, author profiles, newsletter features, video trailers and the $25 Book Blast.";
+ document.head.append(description);
+ const services=[
+  [
+    "Sponsored homepage placement",
+    "$149/week",
+    "Introduce your book to readers as they browse the homepage. For seven days, your sponsored card features the cover, a short introduction and a link to your book page."
+  ],
+  [
+    "Featured author profile",
+    "$99/month",
+    "Give readers a place to explore your work. Your featured profile brings together your portrait, biography, published titles and website link for a month."
+  ],
+  [
+    "Sponsored genre placement",
+    "$79/week",
+    "Reach readers who already browse your genre. We’ll help you choose a relevant shelf and feature your cover, a short pitch and a book link there for seven days."
+  ],
+  [
+    "Book of the Week sponsorship",
+    "$199",
+    "Give one title a week in the spotlight. A dedicated sponsored feature introduces the premise, explains who might enjoy it and directs readers to your book."
+  ],
+  [
+    "Newsletter promotion",
+    "$99",
+    "Introduce your book in one reader newsletter. We’ll pair your cover with a concise description and a direct link so subscribers can explore the book as they read."
+  ],
+  [
+    "Book trailer production",
+    "$299",
+    "Turn the premise of your book into a short promotional video. We’ll shape the script, edit the visuals and finish with your cover and a clear invitation to read. You’ll receive a video file to share."
+  ],
+  [
+    "Author analytics dashboard",
+    "$19/month",
+    "See how readers interact with your promotion. Ask which page views, link clicks and date ranges are available for your book before you subscribe."
+  ]
+];
+ const menu=`<section class="author-services" id="author-services" aria-labelledby="services-heading">
+ <p class="section-kicker">For authors</p>
+ <h2 id="services-heading">Book promotion services and pricing</h2>
+ <p>Choose a service to see what’s included. Prices are in USD. We’ll confirm availability, timing and scope with you before booking.</p>
+ ${services.map(([name,price,copy])=>`<details class="author-service">
+ <summary><span>${name}</span><strong>${price}</strong></summary>
+ <div><p>${copy}</p><a href="mailto:hello@halcyonliterary.com?subject=${encodeURIComponent('Picked by Halcyon inquiry – '+name)}">Ask about ${name.toLowerCase()}</a></div>
+ </details>`).join("")}
+ <p class="service-note">We label paid placements as sponsored. Readers choose what to rate and review independently.</p>
+ </section>`;
+ root.innerHTML='<div class="wrap section for-authors-page"><section class="blast-directory-hero author-submit-hero"><div><h1>Book promotion for authors</h1><p>Help readers discover your book on the shelves they browse, in their inbox or through a trailer they can share.</p><a href="#author-services" class="button">Compare services</a> <a href="#author-submission" class="button outline">Book Blast · $25</a></div></section>'+menu+'<section class="section author-package" id="author-submission"><div class="author-package-details"><p class="section-kicker">Book Blast · Paid promotion</p><h2>A complete Book Blast feature.</h2><div class="package-price"><strong>$25</strong><span>USD per book</span></div><p>This standalone package includes all four features below.</p><ul><li><strong>Dedicated website spotlight</strong><span>Your cover, a personal introduction to your book and a retailer link.</span></li><li><strong>Author profile</strong><span>Your portrait, biography and link to your author website.</span></li><li><strong>Book Blast email</strong><span>A feature in the reader newsletter for your confirmed campaign.</span></li><li><strong>Reader discovery</strong><span>Published Book Blast titles join our ongoing collection and appropriate genre shelves.</span></li></ul><p class="author-package-note">Your sponsored spotlight brings your book details, author profile and retailer link together in one place.</p><a href="'+blastLink()+'">Explore published Book Blast spotlights</a></div><div class="author-submit-card"><h2>Submit your book</h2><p>Our team will confirm the campaign, collect your materials and arrange payment. No payment is taken here.</p><form class="page-form" id="author-submission-form">'+pageField("author-name","Author or pen name","text",'required maxlength="160" autocomplete="name"')+pageField("author-email","Contact email","email",'required maxlength="254" autocomplete="email"')+pageField("author-title","Book title","text",'required maxlength="230"')+pageField("author-listing","Book listing link (optional)","url",'maxlength="600" placeholder="https://"')+'<label class="page-field">Tell us about your book<textarea name="pitch" maxlength="1800" rows="4" placeholder="Genre, synopsis or release details"></textarea></label><label class="fee-consent"><input type="checkbox" name="fee" required><span>I understand that participation in Book Blast costs $25 USD per book.</span></label><input name="honeypot" hidden tabindex="-1" autocomplete="off"><button class="button" type="submit">Submit book for consideration</button><p class="form-helper">We use your information to respond to your application. <a href="'+infoLink("privacy")+'">Privacy policy</a>.</p><p class="form-status" role="status" aria-live="polite"></p></form></div></section></div>';
  wireRequest($("#author-submission-form"),"blast-inquiry",f=>({name:f.get("author-name"),email:f.get("author-email"),title:f.get("author-title"),listing:f.get("author-listing"),pitch:f.get("pitch"),fee:f.get("fee")==="on",campaign:"upcoming",honeypot:f.get("honeypot")}),"Thank you. Your Book Blast submission has been received. Our team will contact you about the next available campaign.");
 }
 function plusPage(){
