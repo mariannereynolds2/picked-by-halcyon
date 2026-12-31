@@ -9,6 +9,22 @@ const ctx=vm.createContext({esc,URLSearchParams,safe:v=>/^https:\/\//.test(v||""
 vm.runInContext(render,ctx);
 const price=b=>{ctx.book=b;return vm.runInContext("purchasePanel(book)",ctx)};
 const expected={
+ "legacy-069":["Audiobook","price",1191,"US$11.91"],
+ "legacy-073":["Audiobook","price",1827,"US$18.27"],
+ "legacy-074":["Paperback","price",2599,"US$25.99"],
+ "legacy-075":["Paperback","price",1424,"US$14.24"],
+ "legacy-076":["Hardcover","price",1575,"US$15.75"],
+ "legacy-077":["Paperback","price",1299,"US$12.99"],
+ "legacy-078":["Hardcover","price",1873,"US$18.73"],
+ "legacy-079":["Kindle","price",499,"US$4.99"],
+ "legacy-080":["Kindle","price",499,"US$4.99"],
+ "legacy-081":["Kindle","price",399,"US$3.99"],
+ "legacy-082":["Hardcover","price",1724,"US$17.24"],
+ "legacy-083":["Audiobook","price",1699,"US$16.99"],
+ "legacy-084":["Kindle","price",99,"US$0.99"],
+ "legacy-085":["Audiobook","price",1191,"US$11.91"],
+ "legacy-086":["Kindle","price",299,"US$2.99"],
+ "legacy-087":["Paperback","price",1510,"US$15.10"],
  "legacy-070":["Kindle","price",599,"US$5.99"],
  "legacy-088":["Audiobook","price",1899,"US$18.99"],
  "legacy-089":["Kindle","price",599,"US$5.99"],
@@ -52,7 +68,7 @@ const expected={
  "legacy-129":["Paperback","price",988,"US$9.88"],
  "legacy-130":["Paperback","price",1088,"US$10.88"]
 };
-assert.equal(catalog.books.filter(b=>b.retailerOffer).length,42);
+assert.equal(catalog.books.filter(b=>b.retailerOffer).length,58);
 for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
@@ -62,6 +78,18 @@ for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  if(kind==="unavailable")assert(!html.includes("US$"));else {assert(html.includes("edition-price"));assert(html.includes("Indicative price."));}
 }
 assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used · Very good"));
+assert(price(catalog.books.find(b=>b.id==="legacy-076")).includes("Used · Like new"));
+assert.equal(catalog.books.find(b=>b.id==="legacy-069").title,"Bloodlines and Birthright");
+assert.equal(catalog.books.find(b=>b.id==="legacy-085").title,"Bloodlines and Birthright");
+assert.equal(catalog.books.find(b=>b.id==="legacy-080").title,"Hextreme Measures");
+assert.deepEqual(catalog.books.find(b=>b.id==="legacy-069").retailerOffer,catalog.books.find(b=>b.id==="legacy-085").retailerOffer);
+ctx.book=catalog.books.find(b=>b.id==="legacy-073");
+const facts=vm.runInContext("bookFacts(book)",ctx);
+assert(facts.includes("10 hours 28 minutes")); assert(facts.includes("Alison McGirr"));
+assert(facts.includes("Jul 21, 2026")); assert(facts.includes("William Morrow"));
+const buffalo=price(catalog.books.find(b=>b.id==="legacy-082"));
+assert(buffalo.includes("US$17.24"));assert(buffalo.includes("US$17.00"));assert(buffalo.includes("See retailer price"));assert(!buffalo.includes("US$0.99"));
+
 assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook"));
 const collector=catalog.books.find(b=>b.id==="legacy-090");
 assert(collector.description.length>250);assert.equal(collector.descriptionSource,"Synopsis based on the supplied Goodreads listing.");
@@ -91,4 +119,4 @@ assert(!detailTemplate.includes("Read original editorial feature"));
 assert(detailTemplate.includes("Sponsored Book Blast</span>"));
 assert(!main.includes("↗"));
 assert(main.includes('reviewEditor(b)'));
-console.log("Book details tests passed: 42 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");
+console.log("Book details tests passed: 58 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");

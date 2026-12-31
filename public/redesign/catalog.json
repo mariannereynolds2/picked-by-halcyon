@@ -1750,25 +1750,59 @@
     },
     {
       "id": "legacy-069",
-      "title": "Bloodlives at Birthright",
-      "author": "C.J. Archer",
+      "title": "Bloodlines and Birthright",
+      "author": "C. J. Archer",
       "genres": [
         "Fantasy"
       ],
       "image": "/images/archive/bloodlives-at-birthright.webp",
-      "amazon": "https://www.amazon.com/s?k=Bloodlives+at+Birthright+C.J.+Archer",
+      "amazon": "https://www.amazon.com/s?k=Bloodlines+and+Birthright+C.+J.+Archer",
       "feature": "",
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Professor Gavin Nash and his friend Oscar Barratt travel to Lake Como seeking an elusive book said to contain a magical spell. The manuscript has changed hands, and its new owner offers a bargain involving another stolen spell. Their search leads instead to a death and evidence of magic, with rival interests closing in. As Miss Wheeler pursues her own assignment, the investigation draws them into a dangerous tangle of espionage, secrets and competing loyalties.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 64,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Audiobook",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1191
+      },
+      "bookDetails": {
+        "duration": "6 hours 47 minutes",
+        "series": "The Uncensored Memoirs of a Book Hunter",
+        "seriesPosition": "Book 2 of 3",
+        "narrator": "Marian Hussey",
+        "publisher": "C. J. Archer"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 599
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1799
+        }
+      ]
     },
     {
       "id": "legacy-070",
@@ -1879,14 +1913,47 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "After Alexis Turner reports an assault and then disappears, three seemingly unrelated people receive unsettling parcels chosen specifically for them. Detective Sergeant Judith Lee investigates the connection between these recipients, discovering an adversary who understands their most painful vulnerabilities. As the threats mount, Judith begins to suspect the investigation has been designed to involve her personally, transforming a complicated case into a dangerous confrontation.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 68,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Audiobook",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1827
+      },
+      "bookDetails": {
+        "duration": "10 hours 28 minutes",
+        "narrator": "Alison McGirr",
+        "publisher": "William Morrow",
+        "publicationDate": "2026-07-21"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2355
+        }
+      ]
     },
     {
       "id": "legacy-074",
@@ -1901,14 +1968,45 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "In 2036, automated vehicles dominate American roads while new regulations accelerate their adoption. AI researcher Richard Corby worries that political and commercial priorities are overriding public safety, while former trucker Jason Bartel fears the loss of his livelihood and personal freedom. After an autonomous vehicle kills a woman, federal cybermarshal Dana Grant pursues an investigation that uncovers a much wider threat. The futuristic thriller examines technology, accountability and the human cost of automation.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 69,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 2599
+      },
+      "bookDetails": {
+        "pages": 326,
+        "language": "English",
+        "publicationDate": "2026-08-18"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1499
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-075",
@@ -1923,14 +2021,47 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Private investigator Margo Angelhart returns to her family's detective business while still searching for answers about the murder her father confessed to committing. A contact who worked with him offers a possible lead, but is killed before she can help. When her father is unexpectedly transferred and her mother finally reveals what she knows, the Angelharts unite to clear his name, exposing a conspiracy whose powerful participants are prepared to defend their secrets.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 70,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1424
+      },
+      "bookDetails": {
+        "pages": 384,
+        "language": "English",
+        "publisher": "Hanover Square Press",
+        "series": "Angelhart Investigations",
+        "seriesPosition": "Book 3 of 3"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2449
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-076",
@@ -1945,14 +2076,47 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Newlyweds Paul and Chelsea Tanner set out for a honeymoon in France, but a trip into the countryside turns into a kidnapping. The investigation reveals links to earlier incidents and stretches across national borders, bringing several intelligence and law-enforcement agencies into the search. A young lawyer becomes entangled in a secret operation as investigators work to understand who is responsible and why the couple was targeted.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 71,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1575,
+        "condition": "used-like-new"
+      },
+      "bookDetails": {
+        "pages": 352,
+        "language": "English",
+        "publisher": "Doubleday",
+        "publicationDate": "2026-09-29"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2997
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-077",
@@ -1967,14 +2131,47 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "A Russian defector disappears during a conference in Purity, Maine, and a subsequent murder draws the retired intelligence operatives of the Martini Club into the case. Ingrid Slocum recognizes links to a past assignment that nearly cost her life. Reuniting with a former colleague and lover, she follows the trail to Amsterdam while her husband and fellow club member Maggie Bird pursue her, as old loyalties and long-hidden secrets place everyone in danger.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 72,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1299
+      },
+      "bookDetails": {
+        "pages": 319,
+        "language": "English",
+        "series": "The Martini Club",
+        "seriesPosition": "Book 3 of 4",
+        "publicationDate": "2026-08-25"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1402
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-078",
@@ -1989,14 +2186,46 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Nadeeka recognizes the warning signs of infidelity and suspects her partner Jamie is hiding an affair. When he insists he is working late, she resolves to confront him and uncover the deception. Instead, she returns to a crime scene and discovers that Jamie is dead. What begins as a familiar relationship crisis becomes a mystery that forces Nadeeka to reconsider her assumptions about the people closest to her and the secrets they keep.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 73,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1873
+      },
+      "bookDetails": {
+        "pages": 416,
+        "language": "English",
+        "publisher": "Sourcebooks Landmark",
+        "publicationDate": "2026-09-22"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1899
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-079",
@@ -2011,36 +2240,101 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Olive Hunt has spent years cleaning crime scenes, using her profession to confront the pain of her own past. Several deaths that appear to be suicides catch her attention when she notices an unusual detail connecting them. Convinced the scenes were deliberately staged, Olive follows a disturbing trail of clues. When an anonymous gift arrives at her home, she realizes the person responsible has been watching her work and wants her to continue the investigation.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 74,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 499
+      },
+      "bookDetails": {
+        "pages": 312,
+        "language": "English",
+        "publisher": "Thomas & Mercer",
+        "series": "Olive Hunt",
+        "seriesPosition": "Book 1 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-080",
-      "title": "Extreme Measures",
+      "title": "Hextreme Measures",
       "author": "Lily Harper Hart",
       "genres": [
         "Mystery & Thriller"
       ],
       "image": "/images/archive/extreme-measures-lily.jpg",
-      "amazon": "https://www.amazon.com/s?k=Extreme+Measures+Lily+Harper+Hart",
+      "amazon": "https://www.amazon.com/s?k=Hextreme+Measures+Lily+Harper+Hart",
       "feature": "",
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "With their wedding only days away, Ofelia Archer and Zach Sully face an unexpected emergency when Ofelia's closest friend Angelique is struck by a supernatural affliction. Ofelia must keep her friend safe while searching for either a cure or the banshee responsible. With relatives arriving and the paranormal division complicating matters, the couple races to solve the crisis before their carefully planned celebration is overtaken by danger.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 75,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 499
+      },
+      "bookDetails": {
+        "pages": 240,
+        "language": "English",
+        "series": "A Supernatural Speakeasy Cozy Mystery",
+        "seriesPosition": "Book 21 of 23"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1366
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-081",
@@ -2055,14 +2349,45 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "A young family moves into a seemingly idyllic house on Cold Creek Lane, only to encounter unsettling signs that someone resents their arrival. Damaged flowers, invasive neighbors and a threatening anonymous message make the new home feel increasingly unsafe. Exhausted by caring for her children and dismissed by her husband, the narrator struggles to determine whether the danger is real and who might want her family to leave.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 76,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 399
+      },
+      "bookDetails": {
+        "pages": 346,
+        "language": "English",
+        "publicationDate": "2026-09-15"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2612
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-082",
@@ -2077,14 +2402,46 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "A hidden diary written by a Lutheran pastor in 1912 contains the account of an Indigenous man named Good Stab, whose confession leads back to a violent chapter in Blackfeet history. Through the pastor's records, a strange and disturbing life emerges, revealing a supernatural pursuit of justice connected to historical wrongs. Stephen Graham Jones blends archival storytelling, historical fiction and vampire horror in a haunting exploration of vengeance and memory.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 77,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1724
+      },
+      "bookDetails": {
+        "pages": 448,
+        "language": "English",
+        "publisher": "S&S/Saga Press",
+        "publicationDate": "2025-03-18"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1700
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-083",
@@ -2099,14 +2456,47 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Mandy has always believed she can count on Scott, a respected Charleston firefighter whose career is built around saving lives. A document she was never meant to discover upends that confidence, and a stranger begins shadowing her. As doubts about her husband grow, Mandy seeks help from the Dead Girls Book Club. Finding out what Scott has been hiding may be the only way to survive.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 78,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Audiobook",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1699
+      },
+      "bookDetails": {
+        "series": "Dead Girls Book Club",
+        "duration": "7 hours 32 minutes",
+        "narrator": "Jennifer Pickens",
+        "publisher": "Simon Maverick"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 499
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1699
+        }
+      ]
     },
     {
       "id": "legacy-084",
@@ -2121,37 +2511,95 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "When a U.S. senator dies in an incident involving debris from orbit, a powerful technology executive sends an audit team to a secret lunar installation to contain the fallout. Space Force captain Maya Bennett expects an ordinary investigation, but the facility conceals discoveries that put her civilian crew in danger. Cut off from Earth, they must survive a hostile mining operation and uncover the truth before the crisis spreads beyond the Moon.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 79,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 99
+      },
+      "bookDetails": {
+        "pages": 305,
+        "language": "English",
+        "publicationDate": "2026-08-07"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 999
+        }
+      ]
     },
     {
       "id": "legacy-085",
-      "title": "Bloodlives of Birthright",
+      "title": "Bloodlines and Birthright",
       "author": "C. J. Archer",
       "genres": [
         "Mystery & Thriller",
         "Fantasy"
       ],
       "image": "/images/archive/bloodlives-birthright.jpg",
-      "amazon": "https://www.amazon.com/s?k=Bloodlives+of+Birthright+C.J.+Archer",
+      "amazon": "https://www.amazon.com/s?k=Bloodlines+and+Birthright+C.+J.+Archer",
       "feature": "",
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "Professor Gavin Nash and his friend Oscar Barratt travel to Lake Como seeking an elusive book said to contain a magical spell. The manuscript has changed hands, and its new owner offers a bargain involving another stolen spell. Their search leads instead to a death and evidence of magic, with rival interests closing in. As Miss Wheeler pursues her own assignment, the investigation draws them into a dangerous tangle of espionage, secrets and competing loyalties.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 80,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Audiobook",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1191
+      },
+      "bookDetails": {
+        "duration": "6 hours 47 minutes",
+        "series": "The Uncensored Memoirs of a Book Hunter",
+        "seriesPosition": "Book 2 of 3",
+        "narrator": "Marian Hussey",
+        "publisher": "C. J. Archer"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 599
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1799
+        }
+      ]
     },
     {
       "id": "legacy-086",
@@ -2167,14 +2615,29 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "When Rose Gardener fails to return after promising to confide in Shayla, her disappearance becomes even more troubling after her former boyfriend is found murdered near her workplace. Shayla and her friends investigate the secrets surrounding Rose's colleagues and a suspicious business, but the case grows more dangerous when another suspect dies. Meanwhile, two members of their circle are about to give birth, leaving the island's sleuths scrambling to resolve both emergencies.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 81,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 299
+      },
+      "bookDetails": {
+        "pages": 145,
+        "language": "English",
+        "series": "A Witch in the Woods",
+        "seriesPosition": "Book 38 of 41"
+      }
     },
     {
       "id": "legacy-087",
@@ -2189,14 +2652,44 @@
       "photo": "",
       "tag": "",
       "hook": "",
-      "description": "",
+      "description": "In the third Kitty Collins novel, Kitty travels to Los Angeles determined to confront the man who hurt her closest friend. Her younger sister Antoinette comes along, and the trip becomes far more complicated when Antoinette develops dangerous impulses of her own. Against a Hollywood backdrop, the sisters navigate vengeance, family loyalty and the consequences of Kitty's violent choices in a darkly comic psychological thriller.",
       "featured_date": "",
       "status": "archive",
       "sort_index": 82,
       "editorial": "",
       "authorBio": "",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1510
+      },
+      "bookDetails": {
+        "series": "Kitty Collins",
+        "seriesPosition": "Book 3 of 3"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-088",
@@ -4518,8 +5011,7 @@
       "id": "legacy-author-085",
       "name": "C. J. Archer",
       "books": [
-        "Bloodlives at Birthright",
-        "Bloodlives of Birthright"
+        "Bloodlines and Birthright"
       ],
       "photo": "/images/authors/cj-archer.jpg",
       "feature": "",
@@ -5268,7 +5760,7 @@
       "id": "legacy-author-080",
       "name": "Lily Harper Hart",
       "books": [
-        "Extreme Measures"
+        "Hextreme Measures"
       ],
       "photo": "",
       "feature": "",
