@@ -57,9 +57,9 @@ for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
  assert.deepEqual([b.retailerOffer.format,b.retailerOffer.kind,b.retailerOffer.amountCents??null],[format,kind,amount]);
- const html=price(b);assert(html.includes(text));assert(html.includes(format));if(kind!=="unavailable")assert(html.includes("Dec 31, 2026"));
+ const html=price(b);assert(html.includes(text));assert(html.includes(format));assert(!html.includes("Dec 31, 2026"));assert(!html.includes("price-date"));
  assert(b.amazon.startsWith("https://www.amazon."));assert(b.image);
- if(kind==="unavailable")assert(!html.includes("US$"));else assert(html.includes("edition-price"));
+ if(kind==="unavailable")assert(!html.includes("US$"));else {assert(html.includes("edition-price"));assert(html.includes("Indicative price."));}
 }
 assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used · Very good"));
 assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook"));

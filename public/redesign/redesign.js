@@ -81,10 +81,9 @@ function editionURL(b,offer){
 }
 function retailerPrice(b,offer=selectedOffer(b)){
  if(!offer)return '<div class="purchase-unpriced">See current pricing at the retailer</div>';
- const date=new Date(offer.observedOn+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
  const priced=["price","from"].includes(offer.kind);
- const price=priced?'<div class="edition-price" aria-label="'+esc(offerLabel(offer))+'">'+(offer.kind==="from"?'<span class="price-from">From</span>':"")+'<span class="price-currency">US$</span><span class="price-whole">'+Math.floor(offer.amountCents/100)+'</span><sup>'+String(offer.amountCents%100).padStart(2,"0")+'</sup></div>':'<div class="purchase-unpriced">'+esc(offerLabel(offer))+'</div>';
- return '<div class="purchase-price">'+price+(offer.condition==="used-very-good"?'<span class="price-condition">Used · Very good</span>':"")+(priced?'<small class="price-date" title="Indicative price recorded on this date. Confirm price and any delivery charges with the retailer.">Price on '+esc(date)+'</small>':"")+'</div>';
+ const price=priced?'<div class="edition-price" title="Indicative price. Confirm current price and delivery charges with the retailer." aria-label="'+esc(offerLabel(offer))+'">'+(offer.kind==="from"?'<span class="price-from">From</span>':"")+'<span class="price-currency">US$</span><span class="price-whole">'+Math.floor(offer.amountCents/100)+'</span><sup>'+String(offer.amountCents%100).padStart(2,"0")+'</sup></div>':'<div class="purchase-unpriced">'+esc(offerLabel(offer))+'</div>';
+ return '<div class="purchase-price">'+price+(offer.condition==="used-very-good"?'<span class="price-condition">Used · Very good</span>':"")+'</div>';
 }
 function purchasePanel(b){
  const offer=selectedOffer(b),offers=bookOffers(b),details=b.bookDetails||{},href=editionURL(b,offer);
@@ -240,10 +239,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-detail-clean2";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-detail-clean3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-detail-clean2";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-detail-clean3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);
