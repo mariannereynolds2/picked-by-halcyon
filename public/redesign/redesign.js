@@ -53,19 +53,63 @@ function bookURL(b){return url("book",{id:b.id})}function authorURL(a){return ur
 function cover(b,cls=""){return b.image?'<img class="'+cls+'" src="'+safe(b.image)+'" alt="'+esc(b.title)+' cover" loading="lazy" onerror="this.hidden=true">':'<span class="empty">Cover not available</span>'}
 function avatar(a){const initials=esc(a.name.split(" ").filter(Boolean).map(s=>s[0]).slice(0,2).join(""));return a.photo?'<img class="author-avatar" src="'+safe(a.photo)+'" alt="'+esc(a.name)+'" loading="lazy" data-initials="'+initials+'">':'<span class="author-avatar">'+initials+'</span>'}
 document.addEventListener("error",e=>{let image=e.target;if(image instanceof HTMLImageElement&&image.dataset.initials){const replacement=document.createElement("span");replacement.className="author-avatar";replacement.textContent=image.dataset.initials;image.replaceWith(replacement)}},true);
-// Amazon price snapshots are edition-specific and never treated as a live checkout price.
-function retailerPrice(b){
- const offer=b.retailerOffer;if(!offer||offer.retailer!=="Amazon"||offer.currency!=="USD"||!["Kindle","Paperback","Mass Market Paperback","Hardcover","Audiobook"].includes(offer.format)||!/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)||!["price","from","unavailable"].includes(offer.kind))return "";
- const date=new Date(offer.observedOn+"T12:00:00Z");if(!Number.isFinite(date.getTime()))return "";
- const checked=date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
- const unavailable=offer.kind==="unavailable";
- if(!unavailable&&(!Number.isSafeInteger(offer.amountCents)||offer.amountCents<=0))return "";
- const price=unavailable?"Unavailable":(offer.kind==="from"?"From ":"")+"US$"+(offer.amountCents/100).toFixed(2);
- const condition=offer.condition==="used-very-good"?" · Used (very good)":"";
- const formatLabel=offer.format==="Audiobook"?"Audiobook (purchase)":offer.format;
- const note=unavailable?"No price was listed. Check Amazon for current availability.":"Price may change; shipping and taxes are not included.";
- return '<div class="retailer-price" aria-label="Amazon listing price"><div class="retailer-price-top"><span>Amazon · '+esc(formatLabel+condition)+'</span><strong>'+esc(price)+'</strong></div><small>Listing snapshot · '+esc(checked)+'. '+esc(note)+'</small></div>';
+// Retailer snapshots are edition-specific, not a live checkout feed.
+function validOffer(offer){
+ return !!(offer&&offer.retailer==="Amazon"&&offer.currency==="USD"&&["Kindle","Paperback","Mass Market Paperback","Hardcover","Audiobook","Audio CD"].includes(offer.format)&&/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)&&Number.isFinite(new Date(offer.observedOn+"T12:00:00Z").getTime())&&(["unavailable","check"].includes(offer.kind)||(["price","from"].includes(offer.kind)&&Number.isSafeInteger(offer.amountCents)&&offer.amountCents>0)));
 }
+function bookOffers(b){
+ return [b.retailerOffer,...(Array.isArray(b.retailerAlternatives)?b.retailerAlternatives:[])].filter(validOffer).filter((o,i,all)=>all.findIndex(a=>a.format===o.format)===i);
+}
+let selectedBookEdition=null;
+function selectedOffer(b){
+ const offers=bookOffers(b);return offers.find(o=>selectedBookEdition?.id===b.id&&selectedBookEdition.format===o.format)||offers[0]||null;
+}
+function offerLabel(o){
+ if(o.kind==="unavailable")return "Check availability";
+ if(o.kind==="check")return "See retailer price";
+ return (o.kind==="from"?"From ":"")+"US$"+(o.amountCents/100).toFixed(2);
+}
+function detailIcon(kind){
+ const paths={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/>',pages:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/>',series:'<rect x="4" y="5" width="6" height="14" rx="1"/><rect x="12" y="3" width="7" height="16" rx="1"/>',audio:'<path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z"/>',publisher:'<path d="M3 20h18M5 20V7l7-4 7 4v13M9 20v-5h6v5M9 9h.01M15 9h.01"/>'};
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(paths[kind]||paths.pages)+'</svg>';
+}
+function editionURL(b,offer){
+ if(!safe(b.amazon))return "";
+ // Preserve the supplied product link for its original edition. Alternatives go to an honest retailer search, not an invented product ID.
+ if(!offer||offer.format===b.retailerOffer?.format)return safe(b.amazon);
+ return safe("https://www.amazon.com/s?"+new URLSearchParams({k:b.title+" "+b.author+" "+offer.format}));
+}
+function retailerPrice(b,offer=selectedOffer(b)){
+ if(!offer)return '<div class="purchase-unpriced">See current pricing at the retailer</div>';
+ const date=new Date(offer.observedOn+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+ const priced=["price","from"].includes(offer.kind);
+ const price=priced?'<div class="edition-price" aria-label="'+esc(offerLabel(offer))+'">'+(offer.kind==="from"?'<span class="price-from">From</span>':"")+'<span class="price-currency">US$</span><span class="price-whole">'+Math.floor(offer.amountCents/100)+'</span><sup>'+String(offer.amountCents%100).padStart(2,"0")+'</sup></div>':'<div class="purchase-unpriced">'+esc(offerLabel(offer))+'</div>';
+ return '<div class="purchase-price">'+price+(offer.condition==="used-very-good"?'<span class="price-condition">Used · Very good</span>':"")+(priced?'<small class="price-date" title="Indicative price recorded on this date. Confirm price and any delivery charges with the retailer.">Price on '+esc(date)+'</small>':"")+'</div>';
+}
+function purchasePanel(b){
+ const offer=selectedOffer(b),offers=bookOffers(b),details=b.bookDetails||{},href=editionURL(b,offer);
+ return '<aside class="purchase-panel" aria-label="Book editions and purchase options"><div class="purchase-top"><div class="purchase-heading"><h2>Choose an edition</h2>'+(href?'<span class="retailer-name">Amazon</span>':"")+'</div>'+
+ (offers.length?'<div class="edition-options" role="group" aria-label="Book format">'+offers.map(o=>'<button type="button" class="edition-option" data-edition="'+esc(o.format)+'" aria-pressed="'+(offer?.format===o.format)+'"><span>'+esc(o.format)+'</span><small>'+esc(offerLabel(o))+'</small></button>').join("")+'</div>':'<p class="edition-empty">Explore available formats'+(href?' on Amazon':' at the retailer')+'.</p>')+
+ '<div class="edition-language">'+detailIcon("globe")+'<span>Language</span><strong>'+esc(details.language||"Check retailer")+'</strong></div></div>'+
+ '<div class="purchase-body">'+retailerPrice(b,offer)+(href?'<a class="button amazon-button detail-amazon" href="'+href+'" target="_blank" rel="noopener noreferrer">'+(offer&&offer.format!==b.retailerOffer?.format?'Find this edition on Amazon':'View on Amazon')+' <span aria-hidden="true">↗</span></a>':"")+
+ '<button class="button outline detail-save" data-save="'+esc(b.id)+'">'+(local.saved[b.id]?"Saved to reading list":"Add to my reading list")+'</button>'+
+ (safe(b.goodreads)?'<a class="goodreads-link" href="'+safe(b.goodreads)+'" target="_blank" rel="noopener noreferrer">View on Goodreads</a>':"")+'</div></aside>';
+}
+function bookFacts(b){
+ const d=b.bookDetails||{},o=bookOffers(b)[0],facts=[];
+ if(d.series)facts.push(["series",d.seriesPosition||"Series",d.series]);
+ if(Number.isSafeInteger(d.pages)&&d.pages>0)facts.push(["pages",o?"Length · "+o.format:"Print length",d.pages+" pages"]);
+ if(d.duration)facts.push(["audio","Listening length",d.duration]);
+ facts.push(["globe","Language",d.language||"See retailer"]);
+ if(d.publisher)facts.push(["publisher","Publisher",d.publisher]);
+ if(o)facts.push(["pages","Featured format",o.format]);
+ return '<div class="book-facts" aria-label="Book details">'+facts.map(([icon,label,value])=>'<div class="book-fact">'+detailIcon(icon)+'<span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join("")+'</div>';
+}
+function cleanPublicBookText(value){
+ // Retain internal provenance in the catalog, never render standalone sourcing boilerplate to readers.
+ return String(value||"").split(/\n\s*\n/).filter(p=>!/^\s*(?:Selection note based on|Synopsis based on|Read the publisher['’]s opening excerpt|Author['’]s book page(?:\s*·| and discussion questions)|Listing snapshot\s*·)/i.test(p)).join("\n\n");
+}
+
 function amazonButton(b,cls=""){return safe(b.amazon)?'<a class="button amazon-button '+cls+'" href="'+safe(b.amazon)+'" target="_blank" rel="noopener noreferrer" aria-label="View '+esc(b.title)+' on Amazon">View on Amazon</a>':""}
 function starGlyph(fill){return '<span class="star-glyph" style="--fill:'+Math.max(0,Math.min(100,fill))+'%" aria-hidden="true"><span class="star-base">☆</span><span class="star-solid">★</span></span>'}
 function ratingStars(b,extraClass=""){
@@ -122,8 +166,22 @@ function plusPhoto(){const books=data.books.filter(b=>b.plusFeatured);return '<d
 function home(){const cur=hiddenBooks(),best=data.books.filter(b=>b.bestselling).sort((a,b)=>Number(!!a.plusFeatured)-Number(!!b.plusFeatured)),recent=[...data.books].sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date))).slice(0,15),authors=[...data.authors.filter(a=>a.blastSlug),...data.authors.filter(a=>!a.blastSlug&&a.photo)];root.innerHTML='<div class="wrap">'+section("Early Year Reads <span class=\'subtle\'>(Hidden Gems)</span>",cur,mini,{compact:true,view:url("hidden")})+section("Best-selling authors",best,card)+ '<section class="section"><a href="'+url("plus")+'" class="photo-banner plus-banner">'+plusPhoto()+'<div class="banner-text"><h2>Picked <em>Plus</em></h2><p>Make more room for the books you love.</p><span class="button">Explore Picked Plus</span></div></a></section>' +section("New releases &amp; recent picks",recent,card,{view:url("catalog",{recent:"yes"})})+ '<section class="section"><a class="photo-banner winter-banner" href="'+url(account?("library"):"signup")+'"><img src="reading-photo.webp" alt="" width="1800" height="600"><div class="banner-text"><h2>A new chapter awaits.</h2><p>Build your reading list for the year ahead.</p><span class="button">'+(account?"My reading lists":"Create your free account")+'</span></div></a></section>'+communityHomePanel()+'<section class="section"><div class="section-head"><h2>Book clubs</h2><a href="'+url("club")+'">Explore book clubs</a></div><a class="image-tile photo-tile tile-wide tile-club" href="'+url("club")+'"><div class="tile-copy"><h3>Read together.</h3><p>Conversation starters and reading planners for your next book club.</p></div></a></section>'+section("Authors",authors,authorCard,{authors:true,view:url("authors")})+authorHomePanel()+'<section class="section"><div class="section-head"><h2>Events</h2><a href="'+url("events")+'">View events</a></div><div class="tiles">'+tile("Book Blast","Explore our featured Book Blast authors.",blastLink())+tile("Book club resources","Plan your next reading group.",clubResource("book-club-reading-planner"))+tile("Editorial picks","Discover the latest selections.",url("catalog",{featured:"yes"}))+'</div></section></div>'}
 function findBook(id){return data.books.find(b=>b.id===id)}
 function crumbs(b){let g=b.genres[0]||"Books";return '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="'+url("catalog")+'">All books</a> › <a href="'+url("catalog",{genre:g})+'">'+esc(g)+'</a>'+(b.tag?' › <a href="'+url("catalog",{genre:g,sub:b.tag})+'">'+esc(b.tag)+'</a>':"")+'</nav>'}
-function detail(){let b=findBook(q.get("id"));if(!b)return missing();let a=authorFor(b),other=data.books.filter(t=>t.author===b.author&&t.id!==b.id),related=data.books.filter(t=>t.id!==b.id&&t.genres.some(g=>b.genres.includes(g))).slice(0,15),content=b.description||b.hook||"A description is not yet available for this title. See the retailer listing for further details.",review=b.editorial||"";
-root.innerHTML='<div class="wrap detail">'+crumbs(b)+'<div class="detail-grid"><div><div class="detail-cover">'+cover(b)+'</div><div class="book-detail-actions">'+retailerPrice(b)+amazonButton(b,'detail-amazon')+'<button class="button outline" data-save="'+esc(b.id)+'">'+(local.saved[b.id]?"Saved to reading list":"Add to my reading list")+'</button>'+(safe(b.goodreads)?'<a class="goodreads-link" href="'+safe(b.goodreads)+'" target="_blank" rel="noopener noreferrer">View on Goodreads</a>':"")+'</div></div><div><h1>'+esc(b.title)+'</h1><p class="byline">By '+(a?'<a href="'+authorURL(a)+'">'+esc(b.author)+'</a>':esc(b.author))+'</p><div class="meta-row">'+ratingStars(b,"detail-stars")+'</div><div class="description" id="description">'+esc(content)+'</div>'+(b.descriptionSource?'<small class="description-source">'+esc(b.descriptionSource)+'</small>':"")+(b.blastSlug?'<a class="legacy spotlight-link" href="'+blastLink(b.blastSlug)+'">Read the sponsored Book Blast spotlight</a>':"")+(b.feature?'<a class="legacy" href="'+featureLink(b.feature)+'">Read original editorial feature</a>':"")+'</div></div><div class="detail-lower"><aside class="author-side">'+(a?'<a href="'+authorURL(a)+'">'+avatar(a)+'<h3>'+esc(a.name)+'</h3></a><button data-follow="'+esc(a.id)+'" class="button outline">'+(local.following[a.id]?"Following":"Follow author")+'</button>':'<h3>'+esc(b.author)+'</h3>')+'</aside><div>'+ (review?'<h2>Why we picked it</h2><p class="description">'+esc(review)+'</p>':"")+'<section class="review-panel" id="reviews"><h2>Reader reviews</h2><div id="public-review-list" aria-live="polite">'+communityReviewList(b)+'</div><div class="reader-review-editor" id="reader-review-editor">'+reviewEditor(b)+'</div></section></div></div>'+ (other.length?section("More from "+esc(b.author),other,card):"")+section("Related books",related,card)+'</div>';if($("#readmore"))$("#readmore").onclick=()=>{$("#description").textContent=content;$("#readmore").remove()}}
+function detail(){
+ const b=findBook(q.get("id"));if(!b)return missing();
+ const a=authorFor(b),other=data.books.filter(t=>t.author===b.author&&t.id!==b.id),related=data.books.filter(t=>t.id!==b.id&&t.genres.some(g=>b.genres.includes(g))).slice(0,15),content=cleanPublicBookText(b.description||b.hook||"A description is not yet available for this title. See the retailer listing for further details."),review=cleanPublicBookText(b.editorial),offer=selectedOffer(b);
+ const author=a?'<div class="detail-author-card"><h3>Follow the author</h3><div class="detail-author-row"><a class="detail-author-profile" href="'+authorURL(a)+'">'+avatar(a)+'<span>'+esc(a.name)+'</span></a><button data-follow="'+esc(a.id)+'" class="button outline">'+(local.following[a.id]?"Following":"Follow")+'</button></div></div>':"";
+ root.innerHTML='<div class="wrap detail">'+crumbs(b)+'<div class="detail-grid"><div class="detail-media"><div class="detail-cover">'+cover(b)+'</div>'+author+'</div><div class="detail-info"><h1>'+esc(b.title)+'</h1><p class="byline">By '+(a?'<a href="'+authorURL(a)+'">'+esc(b.author)+'</a>':esc(b.author))+'<span class="detail-format-label" id="detail-format-label">'+(offer?'Format: '+esc(offer.format):"")+'</span></p><div class="meta-row">'+ratingStars(b,"detail-stars")+'</div><div class="description" id="description">'+esc(content)+'</div>'+(b.blastSlug?'<a class="legacy spotlight-link" href="'+blastLink(b.blastSlug)+'">Read the sponsored Book Blast spotlight</a>':"")+(b.feature?'<a class="legacy" href="'+featureLink(b.feature)+'">Read original editorial feature</a>':"")+bookFacts(b)+'</div><div class="detail-purchase" id="detail-purchase">'+purchasePanel(b)+'</div></div><div class="detail-lower"><div>'+(review?'<h2>Why we picked it</h2><p class="description">'+esc(review)+'</p>':"")+'<section class="review-panel" id="reviews"><h2>Reader reviews</h2><div id="public-review-list" aria-live="polite">'+communityReviewList(b)+'</div><div class="reader-review-editor" id="reader-review-editor">'+reviewEditor(b)+'</div></section></div></div>'+(other.length?section("More from "+esc(b.author),other,card):"")+section("Related books",related,card)+'</div>';
+ const purchase=$("#detail-purchase");
+ purchase.addEventListener("click",e=>{
+  const button=e.target.closest("button[data-edition]");if(!button)return;
+  const format=button.dataset.edition;if(!bookOffers(b).some(o=>o.format===format))return;
+  selectedBookEdition={id:b.id,format};
+  purchase.innerHTML=purchasePanel(b);
+  $("#detail-format-label").textContent="Format: "+format;
+  [...purchase.querySelectorAll("[data-edition]")].find(el=>el.dataset.edition===format)?.focus();
+ });
+}
+
 function authorPage(){let a=data.authors.find(a=>a.id===q.get("id"));if(!a)return missing();let books=blastFirst(data.books.filter(b=>b.author===a.name)),featured=books.find(b=>b.blastSlug)||books.find(b=>b.bestselling)||books[0];root.innerHTML='<div class="wrap"><nav class="breadcrumbs"><a href="./">Home</a> › <a href="'+url("authors")+'">Authors</a> › '+esc(a.name)+'</nav><div class="author-head"><div class="author-intro">'+avatar(a)+'<h1>'+esc(a.name)+'</h1><p>'+esc(a.genres.join(" · "))+'</p><button class="button outline" data-follow="'+esc(a.id)+'">'+(local.following[a.id]?"Following":"Follow author")+'</button></div>'+(featured?'<a class="author-feature" href="'+bookURL(featured)+'">'+cover(featured)+'<div><span class="pill">'+(featured.bestselling?"Featured bestselling author":"Featured book")+'</span><h2>'+esc(featured.title)+'</h2><p>'+esc(featured.hook||featured.genres.join(" · "))+'</p><strong>Explore the book ›</strong></div></a>':"")+'</div>'+(a.bio?'<div class="author-bio"><h2>About '+esc(a.name)+'</h2><p>'+esc(a.bio)+'</p></div>':"")+(a.blastSlug?'<a class="legacy spotlight-link" href="'+blastLink(a.blastSlug)+'">Read the sponsored Book Blast spotlight</a>':"")+(a.feature?'<a class="legacy" href="'+featureLink(a.feature)+'">Read original feature</a>':"")+'<section class="section"><div class="section-head"><h2>All books</h2></div><div class="grid-books">'+books.map(card).join("")+'</div></section><section class="section"><h2>Author profile</h2><p class="page-note">Author claiming will open after identity verification and moderation are implemented. Reader activity will stay connected to this profile ID.</p></section></div>'}
 function catalogue(hidden=false){const genre=q.get("genre")||"",sub=q.get("sub")||"",search=q.get("search")||"",recent=q.get("recent"),best=q.get("best"),featured=q.get("featured");let title=hidden?(genre?genre+" · Hidden Gems":"Hidden Gems"):genre|| (best?"Best-selling authors":recent?"New releases & recent picks":featured?"Featured books":"All books");root.innerHTML='<div class="wrap section catalog-head"><h1>'+esc(title)+'</h1><p>'+(hidden?"Explore Book Blast selections and other editorial discoveries.": "Find your next read in the existing Picked by Halcyon catalog.")+'</p><div class="filters"><input id="filtertext" aria-label="Search collection" placeholder="Search titles and authors" value="'+esc(search)+'"><select aria-label="Genre" id="filtergenre"><option value="">All genres</option>'+F.concat(N).map(g=>'<option '+(genre===g?"selected":"")+'>'+esc(g)+'</option>').join("")+'</select><select aria-label="Sort" id="sort"><option value="editorial">Editorial order</option><option value="title">Title A–Z</option><option value="recent">Recently featured</option></select></div>'+(sub?'<p class="page-note">Subcategory: '+esc(sub)+'</p>':"")+'<p id="resultcount"></p><div id="grid" class="grid-books"></div></div>';function render(){let t=$("#filtertext").value.toLowerCase(),g=$("#filtergenre").value;let list=data.books.filter(b=>(!t||(b.title+" "+b.author).toLowerCase().includes(t))&&(!g||b.genres.includes(g))&&(!sub||String(b.tag||"").toLowerCase().includes(sub.toLowerCase()))&&(!best||b.bestselling)&&(!featured||isFeaturedBook(b))&&(!hidden||isHiddenGem(b)));let sort=$("#sort").value;list=blastFirst(list);if(sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title));if(sort==="recent"||recent)list.sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date)));$("#resultcount").textContent=list.length+" books";$("#grid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">No matching books yet.</div>'}["#filtertext","#filtergenre","#sort"].forEach(id=>$(id).addEventListener("input",render));render()}
 function allAuthors(){root.innerHTML='<div class="wrap section catalog-head"><h1>All authors</h1><div class="filters"><input placeholder="Search author names" id="authorsearch" aria-label="Search authors"></div><p id="authorcount"></p><div id="authorgrid" class="grid-authors"></div></div>';function render(){let t=$("#authorsearch").value.toLowerCase(),a=data.authors.filter(a=>a.name.toLowerCase().includes(t));$("#authorcount").textContent=a.length+" authors";$("#authorgrid").innerHTML=a.map(authorCard).join("")}$("#authorsearch").addEventListener("input",render);render()}
@@ -182,10 +240,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-book-details4";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-detail-layout1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-book-details4";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-detail-layout1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);

@@ -1799,7 +1799,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 599
-      }
+      },
+      "bookDetails": {
+        "pages": 193,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1895
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-071",
@@ -2206,7 +2227,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1899
-      }
+      },
+      "bookDetails": {
+        "duration": "7 hours 55 minutes"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 699
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1039
+        }
+      ]
     },
     {
       "id": "legacy-089",
@@ -2237,7 +2279,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 599
-      }
+      },
+      "bookDetails": {
+        "pages": 193,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1895
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-090",
@@ -2295,7 +2358,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 399
-      }
+      },
+      "bookDetails": {
+        "pages": 193,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1599
+        }
+      ]
     },
     {
       "id": "legacy-092",
@@ -2327,7 +2404,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 399
-      }
+      },
+      "bookDetails": {
+        "pages": 310,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1195
+        }
+      ]
     },
     {
       "id": "legacy-093",
@@ -2359,7 +2450,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1399
-      }
+      },
+      "bookDetails": {
+        "pages": 164,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 299
+        }
+      ]
     },
     {
       "id": "legacy-094",
@@ -2391,7 +2496,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 99
-      }
+      },
+      "bookDetails": {
+        "pages": 408,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        }
+      ]
     },
     {
       "id": "legacy-095",
@@ -2423,7 +2542,17 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 99
-      }
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        }
+      ]
     },
     {
       "id": "legacy-096",
@@ -2487,7 +2616,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 499
-      }
+      },
+      "bookDetails": {
+        "pages": 290,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1399
+        }
+      ]
     },
     {
       "id": "legacy-098",
@@ -2519,7 +2662,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1665
-      }
+      },
+      "bookDetails": {
+        "pages": 288,
+        "language": "English",
+        "publisher": "Shadow Mountain"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 399
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-099",
@@ -2551,7 +2716,30 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1029
-      }
+      },
+      "bookDetails": {
+        "pages": 416,
+        "language": "English",
+        "publisher": "Revell"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "from",
+          "observedOn": "2026-12-31",
+          "amountCents": 3802
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audio CD",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 4595
+        }
+      ]
     },
     {
       "id": "legacy-100",
@@ -2583,6 +2771,10 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 99
+      },
+      "bookDetails": {
+        "pages": 446,
+        "language": "English"
       }
     },
     {
@@ -2615,7 +2807,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 99
-      }
+      },
+      "bookDetails": {
+        "pages": 187,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        }
+      ]
     },
     {
       "id": "legacy-102",
@@ -2647,6 +2853,10 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 99
+      },
+      "bookDetails": {
+        "pages": 491,
+        "language": "English"
       }
     },
     {
@@ -2679,7 +2889,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 799
-      }
+      },
+      "bookDetails": {
+        "pages": 384,
+        "language": "English",
+        "publisher": "Avon"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audio CD",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 3999
+        }
+      ]
     },
     {
       "id": "legacy-104",
@@ -2711,7 +2943,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1250
-      }
+      },
+      "bookDetails": {
+        "pages": 442,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 399
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2199
+        }
+      ]
     },
     {
       "id": "legacy-105",
@@ -2743,7 +2997,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1345
-      }
+      },
+      "bookDetails": {
+        "pages": 270,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 499
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-106",
@@ -2775,7 +3050,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 399
-      }
+      },
+      "bookDetails": {
+        "pages": 296,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1399
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-107",
@@ -2806,7 +3102,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 299
-      }
+      },
+      "bookDetails": {
+        "pages": 325,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1024
+        }
+      ]
     },
     {
       "id": "legacy-108",
@@ -2838,7 +3148,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1995
-      }
+      },
+      "bookDetails": {
+        "pages": 480,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 499
+        }
+      ]
     },
     {
       "id": "legacy-109",
@@ -2870,7 +3194,28 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1595
-      }
+      },
+      "bookDetails": {
+        "pages": 410,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-110",
@@ -2923,6 +3268,10 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 799
+      },
+      "bookDetails": {
+        "pages": 190,
+        "language": "English"
       }
     },
     {
@@ -2954,7 +3303,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1295
-      }
+      },
+      "bookDetails": {
+        "pages": 338,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 299
+        }
+      ]
     },
     {
       "id": "legacy-113",
@@ -2987,7 +3350,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1350
-      }
+      },
+      "bookDetails": {
+        "pages": 366,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 299
+        }
+      ]
     },
     {
       "id": "legacy-114",
@@ -3019,7 +3396,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 399
-      }
+      },
+      "bookDetails": {
+        "pages": 428,
+        "language": "English",
+        "publisher": "iUniverse"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2395
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-115",
@@ -3051,7 +3450,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1569
-      }
+      },
+      "bookDetails": {
+        "duration": "8 hours 19 minutes",
+        "series": "The Gibson Island Novels"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 899
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2395
+        }
+      ]
     },
     {
       "id": "legacy-116",
@@ -3115,6 +3536,11 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 799
+      },
+      "bookDetails": {
+        "pages": 585,
+        "language": "English",
+        "publisher": "Laila Doncaster"
       }
     },
     {
@@ -3145,6 +3571,9 @@
         "currency": "USD",
         "kind": "unavailable",
         "observedOn": "2026-12-31"
+      },
+      "bookDetails": {
+        "language": "English"
       }
     },
     {
@@ -3176,7 +3605,30 @@
         "kind": "from",
         "observedOn": "2026-12-31",
         "amountCents": 943
-      }
+      },
+      "bookDetails": {
+        "pages": 784,
+        "language": "English",
+        "publisher": "Little, Brown Paperbacks"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1900
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Mass Market Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1526
+        }
+      ]
     },
     {
       "id": "legacy-120",
@@ -3207,7 +3659,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1029
-      }
+      },
+      "bookDetails": {
+        "pages": 832,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1915
+        }
+      ]
     },
     {
       "id": "legacy-121",
@@ -3238,7 +3704,30 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 967
-      }
+      },
+      "bookDetails": {
+        "pages": 305,
+        "language": "English",
+        "publisher": "Knopf Doubleday Publishing Group"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2548
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Mass Market Paperback",
+          "currency": "USD",
+          "kind": "from",
+          "observedOn": "2026-12-31",
+          "amountCents": 1698
+        }
+      ]
     },
     {
       "id": "legacy-122",
@@ -3271,7 +3760,29 @@
         "observedOn": "2026-12-31",
         "amountCents": 1055,
         "condition": "used-very-good"
-      }
+      },
+      "bookDetails": {
+        "pages": 576,
+        "language": "English",
+        "publisher": "Knopf Doubleday Publishing Group"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 3001
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-123",
@@ -3303,7 +3814,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 916
-      }
+      },
+      "bookDetails": {
+        "pages": 321,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2982
+        }
+      ]
     },
     {
       "id": "legacy-124",
@@ -3335,7 +3860,22 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 898
-      }
+      },
+      "bookDetails": {
+        "pages": 368,
+        "language": "English",
+        "publisher": "Random House Trade Paperbacks"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1914
+        }
+      ]
     },
     {
       "id": "legacy-125",
@@ -3367,7 +3907,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1299
-      }
+      },
+      "bookDetails": {
+        "pages": 258,
+        "language": "English",
+        "publisher": "Vintage"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2922
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-126",
@@ -3398,6 +3960,11 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1120
+      },
+      "bookDetails": {
+        "pages": 400,
+        "language": "English",
+        "publisher": "Harper Perennial"
       }
     },
     {
@@ -3429,7 +3996,21 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 599
-      }
+      },
+      "bookDetails": {
+        "pages": 374,
+        "language": "English"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1899
+        }
+      ]
     },
     {
       "id": "legacy-128",
@@ -3462,7 +4043,29 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1199
-      }
+      },
+      "bookDetails": {
+        "pages": 351,
+        "language": "English",
+        "publisher": "Tyndale Fiction"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 3299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-129",
@@ -3494,7 +4097,38 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 988
-      }
+      },
+      "bookDetails": {
+        "pages": 480,
+        "language": "English",
+        "series": "The Isles of the Gods",
+        "seriesPosition": "Book 1 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 899
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1099
+        }
+      ]
     },
     {
       "id": "legacy-130",
@@ -3526,7 +4160,22 @@
         "kind": "price",
         "observedOn": "2026-12-31",
         "amountCents": 1088
-      }
+      },
+      "bookDetails": {
+        "pages": 376,
+        "language": "English",
+        "publisher": "She Writes Press"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1299
+        }
+      ]
     },
     {
       "id": "blast-immortals-lie",

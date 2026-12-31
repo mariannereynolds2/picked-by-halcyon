@@ -821,3 +821,66 @@ a.activity-handle:hover{text-decoration:underline;text-underline-offset:3px}
 .retailer-price-top>span{font-size:12px;font-weight:600;color:var(--muted)}
 .retailer-price-top>strong{font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:600;color:var(--green)}
 .retailer-price small{font-size:11px;line-height:1.45;color:var(--muted)}
+
+/* Unified book details: editorial content and a distinctly Picked retailer panel. */
+.detail-grid{grid-template-columns:minmax(155px,0.9fr) minmax(0,2.05fr) minmax(245px,1.23fr);gap:clamp(20px,2.4vw,36px);align-items:start}
+.detail-media,.detail-info,.detail-purchase{min-width:0}
+.detail-grid .detail-cover{width:100%;max-width:270px;aspect-ratio:2/2.85;padding:9px;background:#f2efe8;margin:0 auto}
+.detail-grid .detail-cover img{filter:drop-shadow(3px 5px 4px #0002)}
+.detail-info h1{font-size:clamp(27px,2.8vw,40px);line-height:1.12;margin:0 0 9px;overflow-wrap:anywhere}
+.detail-info .byline{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 9px;font-size:14px}
+.detail-info .byline a{color:var(--green);font-weight:600}
+.detail-format-label{border-left:1px solid var(--line);padding-left:10px;color:var(--muted);font-size:12px}
+.detail-format-label:empty{display:none}
+.detail-info .meta-row{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+.detail-info .description{white-space:pre-line;line-height:1.72;margin:0 0 13px;font-size:15px}
+.detail-info .legacy{display:block;margin:9px 0;font-size:13px}
+.detail-author-card{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.detail-author-card h3{font:600 14px var(--sans);letter-spacing:0;margin-bottom:12px}
+.detail-author-row,.detail-author-profile{display:flex;align-items:center;gap:9px;min-width:0}
+.detail-author-row{flex-wrap:wrap;justify-content:space-between}
+.detail-author-profile{font-size:12px;flex:1;min-width:80px}
+.detail-author-profile .author-avatar{width:37px;height:37px;flex:none;font-size:13px;margin:0}
+.detail-author-profile span:last-child{overflow-wrap:anywhere}
+.detail-author-card .button{font-size:12px;padding:7px 12px;min-width:0}
+.purchase-panel{background:var(--card);border:1px solid #c9d3cf;border-radius:9px;overflow:hidden;box-shadow:0 3px 14px #23474a07}
+.purchase-top,.purchase-body{padding:18px}
+.purchase-top{border-bottom:1px solid var(--line)}
+.purchase-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:13px}
+.purchase-heading h2{font:600 15px/1.3 var(--sans);letter-spacing:0}
+.retailer-name{font-size:11px;color:var(--muted)}
+.edition-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.edition-option{display:flex;flex-direction:column;justify-content:space-between;text-align:left;gap:5px;background:#fff;border:1px solid #c7cfca;border-radius:5px;padding:10px 9px;min-height:67px;transition:background .15s,border-color .15s}
+.edition-option>span{font-size:12px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.edition-option>small{font-size:11px;line-height:1.3;color:var(--muted)}
+.edition-option[aria-pressed="true"]{background:#edf4f1;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.edition-option[aria-pressed="true"]>small{color:var(--green)}
+.edition-option:hover{background:#f2f5f1}
+.edition-empty{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.edition-language{display:flex;align-items:center;gap:8px;font-size:12px;border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.edition-language svg{width:19px;height:19px;color:var(--green);flex:none}
+.edition-language strong{margin-left:auto;font-weight:600;text-align:right}
+.purchase-body{display:grid;gap:11px}
+.purchase-price{display:grid;gap:4px;margin-bottom:3px}
+.edition-price{display:flex;align-items:baseline;color:var(--ink);gap:2px;line-height:1.15;font-variant-numeric:tabular-nums}
+.edition-price .price-from{font-size:13px;margin-right:6px;color:var(--muted)}
+.price-currency{font-size:14px;font-weight:500;align-self:flex-start;margin-top:5px}
+.price-whole{font-size:37px;letter-spacing:-1.5px;font-weight:600}
+.edition-price sup{font-size:16px;font-weight:600;align-self:flex-start;margin-top:4px}
+.price-date,.price-condition{font-size:11px;color:var(--muted)}
+.purchase-unpriced{font-size:14px;color:var(--muted);font-weight:500}
+.purchase-body .button{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;border-radius:5px;font-size:13px;padding:10px 9px;min-height:40px;line-height:1.3;text-align:center}
+.purchase-body .detail-amazon{background:var(--green);border:1px solid var(--green);color:white}
+.purchase-body .detail-amazon:hover{background:var(--deep);color:white}
+.purchase-body .detail-save{border:1px solid #94a9a3;color:var(--green);background:#fff}
+.purchase-body .goodreads-link{font-size:12px;text-align:center;margin-top:2px;text-decoration:underline;text-underline-offset:3px}
+.book-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:13px 7px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;margin-top:20px}
+.book-fact{min-width:0;text-align:center;display:flex;align-items:center;flex-direction:column;gap:5px;font-size:11px}
+.book-fact svg{width:23px;height:23px;color:var(--green)}
+.book-fact>span{color:var(--muted);line-height:1.3;font-size:10px}
+.book-fact>strong{line-height:1.35;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.detail-lower{display:block;padding:24px 0;margin-top:26px;max-width:none}
+.detail-lower .description{white-space:pre-line}
+@media(max-width:1050px) and (min-width:761px){.detail-grid{grid-template-columns:minmax(140px,.75fr) minmax(0,1.7fr) minmax(220px,1.1fr);gap:20px}.purchase-top,.purchase-body{padding:13px}.edition-option{padding:8px 6px}.detail-info h1{font-size:29px}}
+@media(max-width:800px){.detail-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:22px}.detail-purchase{grid-column:1/-1}.purchase-panel{max-width:none}.edition-options{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.purchase-body{grid-template-columns:1fr 1fr}.purchase-price{grid-column:1/-1}.purchase-body .goodreads-link{grid-column:1/-1}.detail-grid .detail-cover{max-width:230px}}
+@media(max-width:560px){.detail-grid{grid-template-columns:minmax(0,1fr);gap:20px}.detail-media{display:flex;flex-direction:column;align-items:center}.detail-grid .detail-cover{max-width:205px}.detail-author-card{width:100%;max-width:320px}.detail-info h1{font-size:30px}.detail-purchase{grid-column:auto}.purchase-body{grid-template-columns:1fr}.edition-options{grid-template-columns:repeat(2,minmax(0,1fr))}.purchase-body .goodreads-link{grid-column:auto}.book-facts{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}}

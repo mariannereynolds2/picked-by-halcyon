@@ -77,6 +77,7 @@ async function migratedPage(kind){
 }
 function wireMigratedContent(kind,slug){
  const scope=$(".migrated-page");
+ if(kind==="feature")scope.querySelectorAll(".source-note,.description-source").forEach(el=>el.remove());
  scope.querySelectorAll('a[href="?view=blast&slug=book-blast-2026"]').forEach(a=>a.setAttribute("href",blastLink()));
  // The original main body HTML is trusted, versioned repository content. All
  // external sites and purchase links remain as supplied; forms use the preview API.

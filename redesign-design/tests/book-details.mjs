@@ -3,11 +3,11 @@ import {readFileSync} from "node:fs";
 import vm from "node:vm";
 const catalog=JSON.parse(readFileSync(new URL("../../public/redesign/catalog.json",import.meta.url),"utf8"));
 const main=readFileSync(new URL("../../public/redesign/redesign.js",import.meta.url),"utf8");
-const render=main.slice(main.indexOf("function retailerPrice("),main.indexOf("function amazonButton("));
+const render=main.slice(main.indexOf("function validOffer("),main.indexOf("function amazonButton("));
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ctx=vm.createContext({esc});
+const ctx=vm.createContext({esc,URLSearchParams,safe:v=>/^https:\/\//.test(v||"")?esc(v):"",local:{saved:{}}});
 vm.runInContext(render,ctx);
-const price=b=>{ctx.book=b;return vm.runInContext("retailerPrice(book)",ctx)};
+const price=b=>{ctx.book=b;return vm.runInContext("purchasePanel(book)",ctx)};
 const expected={
  "legacy-070":["Kindle","price",599,"US$5.99"],
  "legacy-088":["Audiobook","price",1899,"US$18.99"],
@@ -39,7 +39,7 @@ const expected={
  "legacy-116":["Kindle","price",99,"US$0.99"],
  "legacy-117":["Kindle","price",799,"US$7.99"],
  "legacy-122":["Paperback","price",1055,"US$10.55"],
- "legacy-118":["Paperback","unavailable",null,"Unavailable"],
+ "legacy-118":["Paperback","unavailable",null,"Check availability"],
  "legacy-119":["Paperback","from",943,"From US$9.43"],
  "legacy-120":["Paperback","price",1029,"US$10.29"],
  "legacy-121":["Paperback","price",967,"US$9.67"],
@@ -57,18 +57,33 @@ for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
  assert.deepEqual([b.retailerOffer.format,b.retailerOffer.kind,b.retailerOffer.amountCents??null],[format,kind,amount]);
- const html=price(b);assert(html.includes(text));assert(html.includes(format));assert(html.includes("Dec 31, 2026"));
+ const html=price(b);assert(html.includes(text));assert(html.includes(format));if(kind!=="unavailable")assert(html.includes("Dec 31, 2026"));
  assert(b.amazon.startsWith("https://www.amazon."));assert(b.image);
- if(kind==="unavailable")assert(!html.includes("US$"));else assert(html.includes("Price may change"));
+ if(kind==="unavailable")assert(!html.includes("US$"));else assert(html.includes("edition-price"));
 }
-assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used (very good)"));
-assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook (purchase)"));
+assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used · Very good"));
+assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook"));
 const collector=catalog.books.find(b=>b.id==="legacy-090");
 assert(collector.description.length>250);assert.equal(collector.descriptionSource,"Synopsis based on the supplied Goodreads listing.");
-assert.equal(price(collector),"");
+assert(price(collector).includes("See current pricing"));assert(!price(collector).includes("US$"));
 assert.deepEqual(catalog.books.find(b=>b.id==="legacy-070").retailerOffer,catalog.books.find(b=>b.id==="legacy-089").retailerOffer);
-assert.equal(price({}),"");
-assert.equal(price({retailerOffer:{retailer:"Amazon",currency:"USD",format:"Paperback",kind:"price",observedOn:"2026-12-31",amountCents:-1}}),"");
-assert(main.includes("retailerPrice(b)+amazonButton(b,'detail-amazon')"));
+assert(price({}).includes("See current pricing"));
+assert(!price({retailerOffer:{retailer:"Amazon",currency:"USD",format:"Paperback",kind:"price",observedOn:"2026-12-31",amountCents:-1}}).includes("US$"));
+assert(main.includes('class="detail-purchase"'));assert(main.includes("purchasePanel(b)"));assert(!main.includes("Listing snapshot ·"));
+const isles=catalog.books.find(b=>b.id==="legacy-129");
+assert.equal(isles.bookDetails.pages,480);
+assert.equal(isles.bookDetails.language,"English");
+const panel=price(isles);
+for(const t of ["Paperback","Kindle","Audiobook","Hardcover","US$9.88","US$8.99","US$10.99","See retailer price","Language","English"])assert(panel.includes(t),t);
+assert(!panel.includes("US$0.99"));
+ctx.book=isles;vm.runInContext('selectedBookEdition={id:book.id,format:"Kindle"}',ctx);
+assert(vm.runInContext('purchasePanel(book)',ctx).includes('aria-label="US$8.99"'));
+assert(vm.runInContext('purchasePanel(book)',ctx).includes('www.amazon.com/s?'));
+const cleaned=vm.runInContext('cleanPublicBookText(book.editorial)',ctx);
+assert(!cleaned.includes("Read the publisher"));assert(!cleaned.includes("Selection note based"));
+assert(cleaned.includes("Selly"));
+assert(!main.includes("esc(b.descriptionSource)"));
+for(const b of catalog.books){const h=price(b);assert(!h.includes("Listing snapshot ·"));assert(!h.includes("Synopsis based on"));}
+
 assert(main.includes('reviewEditor(b)'));
 console.log("Book details tests passed: 42 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");
