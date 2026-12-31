@@ -973,3 +973,11 @@ a.activity-handle:hover{text-decoration:underline;text-underline-offset:3px}
 .reader-home .home-editorial-shelf .home-editorial-cover{margin-bottom:7px}
 .reader-home .home-editorial-shelf .rail-arrow{border-radius:2px}
 @media(max-width:560px){.reader-home .home-weekly-shelf .mini{min-height:125px}.reader-home .home-editorial-shelf .home-editorial-book h3{font-size:15px}}
+
+.reader-home .home-genre,.community-home .activity-card{background-color:var(--paper)}
+.reader-home .home-genre:hover{background-color:#f0f3ec}
+.community-home .section-head{flex-wrap:wrap;align-items:center;gap:12px}
+.community-home .section-head h2{margin-right:auto}
+.review-controls{display:flex;gap:6px}
+.review-controls .rail-arrow{position:static;transform:none}
+.review-controls .rail-arrow:disabled{opacity:.4;cursor:default;background:var(--paper);color:var(--deep);border-color:var(--line)}
