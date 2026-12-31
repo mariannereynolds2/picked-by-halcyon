@@ -123,7 +123,7 @@ async function migratedPage(kind){
  if(!/^[a-z0-9-]{1,100}$/.test(slug)){missing();return}
  root.innerHTML='<p class="loading">Loading page…</p>';
  try{
-   const res=await fetch("content/"+kind+"-"+slug+".json",{cache:"no-store"});if(!res.ok)throw Error("Page not found");
+   const res=await fetch("/redesign/content/"+kind+"-"+slug+".json",{cache:"no-store"});if(!res.ok)throw Error("Page not found");
    const d=await res.json();if(d.kind!==kind||d.slug!==slug)throw Error("Page not found");
    document.title=eventCopy(d.title)+" | Picked by Halcyon";
    root.innerHTML=legacyNav(kind,slug)+'<div class="migrated-page migrated-'+kind+' '+esc(d.className)+'">'+d.html+'</div>';

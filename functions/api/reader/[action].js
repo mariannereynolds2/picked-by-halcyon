@@ -159,7 +159,7 @@ async function showcaseNewsletter(db,env,req,b){
  await db.prepare("DELETE FROM reader_showcase_author_news WHERE confirmed IS NULL AND requested<?").bind(now-day).run();
  const r=await db.prepare("INSERT INTO reader_showcase_author_news(author,email,token_hash,requested,consent) VALUES(?,?,?,?,?) ON CONFLICT(author,email) DO UPDATE SET token_hash=excluded.token_hash,requested=excluded.requested,consent=excluded.consent WHERE confirmed IS NULL AND requested<?").bind(author,email,digest,now,"Share my email with "+name+" for this author's newsletter only. v1",now-600000).run();
  if(r.meta.changes){
-   const link=new URL("/redesign/",req.url);link.searchParams.set("view","blast");link.searchParams.set("slug",author);
+   const link=new URL("/",req.url);link.searchParams.set("view","blast");link.searchParams.set("slug",author);
    try{await sendReaderMail(env,email,"Confirm your subscription to "+name+"’s newsletter","Confirm within 24 hours to share your email with "+name+" for book news. Open this link and choose Confirm.\n\n"+link.href+"#confirm="+raw+"\n\nTo withdraw your signup, open "+link.href+"#remove="+raw+"\nIf you already receive the author’s newsletter, use its unsubscribe link too.",EDITORIAL_INBOX)}
    catch(e){await db.prepare("DELETE FROM reader_showcase_author_news WHERE token_hash=? AND confirmed IS NULL").bind(digest).run();return err("We couldn’t send the confirmation. Please try again later.",503)}
  }
@@ -177,6 +177,23 @@ export async function onRequest({request:req,env,params}){
    if(req.headers.get("Origin")!==origin||!req.headers.get("Content-Type")?.startsWith("application/json"))return err("Request not allowed.",403);
  }
  try{
+   // Keep the existing password verifiers valid. Only these four operations
+   // use the original signing key on the pinned, same-project deployment.
+   if(req.method==="POST" && !env.READER_AUTH_SECRET &&
+      ["signup","resend-code","verify-code","password-login"].includes(action)){
+     const service="https://4e534093.picked-by-halcyon.pages.dev";
+     if(origin===service)return err("Authentication unavailable.",503);
+     const payload=await readBody(req);
+     const result=await fetch(service+"/api/reader/"+action,{
+       method:"POST",redirect:"manual",headers:{"Content-Type":"application/json","Origin":service},
+       body:JSON.stringify(payload)
+     });
+     if(!result.headers.get("content-type")?.includes("application/json"))return err("Authentication unavailable.",503);
+     const headers=new Headers({"Content-Type":"application/json","Cache-Control":"no-store"});
+     const session=result.headers.get("set-cookie");
+     if(session?.startsWith(COOKIE+"="))headers.set("Set-Cookie",session);
+     return new Response(result.body,{status:result.status,headers});
+   }
    if(action==="clubs"&&req.method==="GET"){
      const a=await auth(req,db),page=Number(new URL(req.url).searchParams.get("page")||0);
      if(!Number.isInteger(page)||page<0||page>10000)return err("Invalid club page.");
@@ -302,7 +319,7 @@ export async function onRequest({request:req,env,params}){
        db.prepare("DELETE FROM reader_sessions WHERE expires_at<?").bind(now),
        db.prepare("INSERT INTO reader_login_links(token_hash,email,created_at,expires_at) VALUES(?,?,?,?)").bind(digest,email,now,now+15*60000)
      ]);
-     const link=origin+"/redesign/?view=account#verify="+raw;
+     const link=origin+"/?view=account#verify="+raw;
      const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:FROM,to:[email],subject:"Your Picked by Halcyon sign-in link",text:"Open this one-time link to sign in to your Picked by Halcyon reader account. It expires in 15 minutes.\n\n"+link+"\n\nIf you did not request this, you can ignore this email.",html:'<div style="font-family:Arial,sans-serif;color:#23474a;line-height:1.65"><h2>Your next chapter awaits.</h2><p>Use this secure, one-time link to sign in to your reader account.</p><a style="display:inline-block;background:#23474a;color:white;padding:12px 20px;text-decoration:none" href="'+link+'">Sign in to Picked by Halcyon</a><p>This link expires in 15 minutes. If you did not request it, ignore this email.</p></div>'})});
      if(!response.ok){await db.prepare("DELETE FROM reader_login_links WHERE token_hash=?").bind(digest).run();return err("We couldn't send the sign-in link. Please try again later.",503)}
      return json({ok:true,message:"Check your inbox for your sign-in link. It expires in 15 minutes."});
