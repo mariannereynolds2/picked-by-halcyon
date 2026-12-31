@@ -55,14 +55,16 @@ function avatar(a){const initials=esc(a.name.split(" ").filter(Boolean).map(s=>s
 document.addEventListener("error",e=>{let image=e.target;if(image instanceof HTMLImageElement&&image.dataset.initials){const replacement=document.createElement("span");replacement.className="author-avatar";replacement.textContent=image.dataset.initials;image.replaceWith(replacement)}},true);
 // Amazon price snapshots are edition-specific and never treated as a live checkout price.
 function retailerPrice(b){
- const offer=b.retailerOffer;if(!offer||offer.retailer!=="Amazon"||offer.currency!=="USD"||!["Kindle","Paperback","Hardcover"].includes(offer.format)||!/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)||!["price","from","unavailable"].includes(offer.kind))return "";
+ const offer=b.retailerOffer;if(!offer||offer.retailer!=="Amazon"||offer.currency!=="USD"||!["Kindle","Paperback","Hardcover","Audiobook"].includes(offer.format)||!/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)||!["price","from","unavailable"].includes(offer.kind))return "";
  const date=new Date(offer.observedOn+"T12:00:00Z");if(!Number.isFinite(date.getTime()))return "";
  const checked=date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
  const unavailable=offer.kind==="unavailable";
  if(!unavailable&&(!Number.isSafeInteger(offer.amountCents)||offer.amountCents<=0))return "";
  const price=unavailable?"Unavailable":(offer.kind==="from"?"From ":"")+"US$"+(offer.amountCents/100).toFixed(2);
+ const condition=offer.condition==="used-very-good"?" · Used (very good)":"";
+ const formatLabel=offer.format==="Audiobook"?"Audiobook (purchase)":offer.format;
  const note=unavailable?"No price was listed. Check Amazon for current availability.":"Price may change; shipping and taxes are not included.";
- return '<div class="retailer-price" aria-label="Amazon listing price"><div class="retailer-price-top"><span>Amazon · '+esc(offer.format)+'</span><strong>'+esc(price)+'</strong></div><small>Listing snapshot · '+esc(checked)+'. '+esc(note)+'</small></div>';
+ return '<div class="retailer-price" aria-label="Amazon listing price"><div class="retailer-price-top"><span>Amazon · '+esc(formatLabel+condition)+'</span><strong>'+esc(price)+'</strong></div><small>Listing snapshot · '+esc(checked)+'. '+esc(note)+'</small></div>';
 }
 function amazonButton(b,cls=""){return safe(b.amazon)?'<a class="button amazon-button '+cls+'" href="'+safe(b.amazon)+'" target="_blank" rel="noopener noreferrer" aria-label="View '+esc(b.title)+' on Amazon">View on Amazon</a>':""}
 function starGlyph(fill){return '<span class="star-glyph" style="--fill:'+Math.max(0,Math.min(100,fill))+'%" aria-hidden="true"><span class="star-base">☆</span><span class="star-solid">★</span></span>'}
@@ -180,10 +182,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-book-details1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-book-details3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-book-details1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-book-details3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);

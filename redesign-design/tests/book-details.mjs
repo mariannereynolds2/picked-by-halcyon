@@ -9,6 +9,16 @@ const ctx=vm.createContext({esc});
 vm.runInContext(render,ctx);
 const price=b=>{ctx.book=b;return vm.runInContext("retailerPrice(book)",ctx)};
 const expected={
+ "legacy-108":["Paperback","price",1995,"US$19.95"],
+ "legacy-109":["Paperback","price",1595,"US$15.95"],
+ "legacy-111":["Paperback","price",799,"US$7.99"],
+ "legacy-112":["Paperback","price",1295,"US$12.95"],
+ "legacy-113":["Paperback","price",1350,"US$13.50"],
+ "legacy-114":["Kindle","price",399,"US$3.99"],
+ "legacy-115":["Audiobook","price",1569,"US$15.69"],
+ "legacy-116":["Kindle","price",99,"US$0.99"],
+ "legacy-117":["Kindle","price",799,"US$7.99"],
+ "legacy-122":["Paperback","price",1055,"US$10.55"],
  "legacy-118":["Paperback","unavailable",null,"Unavailable"],
  "legacy-119":["Paperback","from",943,"From US$9.43"],
  "legacy-120":["Paperback","price",1029,"US$10.29"],
@@ -22,7 +32,7 @@ const expected={
  "legacy-129":["Paperback","price",988,"US$9.88"],
  "legacy-130":["Paperback","price",1088,"US$10.88"]
 };
-assert.equal(catalog.books.filter(b=>b.retailerOffer).length,12);
+assert.equal(catalog.books.filter(b=>b.retailerOffer).length,22);
 for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
@@ -31,8 +41,10 @@ for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  assert(b.amazon.startsWith("https://www.amazon."));assert(b.image);
  if(kind==="unavailable")assert(!html.includes("US$"));else assert(html.includes("Price may change"));
 }
+assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used (very good)"));
+assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook (purchase)"));
 assert.equal(price({}),"");
 assert.equal(price({retailerOffer:{retailer:"Amazon",currency:"USD",format:"Paperback",kind:"price",observedOn:"2026-12-31",amountCents:-1}}),"");
 assert(main.includes("retailerPrice(b)+amazonButton(b,'detail-amazon')"));
 assert(main.includes('reviewEditor(b)'));
-console.log("Book details tests passed: 12 matched descriptions and edition-specific price snapshots, 1 unavailable, 1 from-price; no unsupported prices.");
+console.log("Book details tests passed: 22 matched descriptions and edition-specific price snapshots, 1 unavailable, 1 from-price; no unsupported prices.");
