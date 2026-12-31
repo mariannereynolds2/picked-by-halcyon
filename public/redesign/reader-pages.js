@@ -77,6 +77,13 @@ async function migratedPage(kind){
 }
 function wireMigratedContent(kind,slug){
  const scope=$(".migrated-page");
+ // Remove the external-link decoration from legacy and future migrated pages,
+ // retaining the link destination, accessible label, and other nested content.
+ scope.querySelectorAll("a,button").forEach(link=>{
+  link.querySelectorAll('span[aria-hidden="true"]').forEach(span=>{if(span.textContent.trim()==="↗")span.remove()});
+  const walker=document.createTreeWalker(link,NodeFilter.SHOW_TEXT);
+  let node;while((node=walker.nextNode())){if(node.nodeValue.includes("↗"))node.nodeValue=node.nodeValue.replace(/\s*↗/g,"")}
+ });
  if(kind==="feature")scope.querySelectorAll(".source-note,.description-source").forEach(el=>el.remove());
  scope.querySelectorAll('a[href="?view=blast&slug=book-blast-2026"]').forEach(a=>a.setAttribute("href",blastLink()));
  // The original main body HTML is trusted, versioned repository content. All

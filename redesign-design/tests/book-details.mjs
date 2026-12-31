@@ -85,5 +85,10 @@ assert(cleaned.includes("Selly"));
 assert(!main.includes("esc(b.descriptionSource)"));
 for(const b of catalog.books){const h=price(b);assert(!h.includes("Listing snapshot ·"));assert(!h.includes("Synopsis based on"));}
 
+const detailTemplate=main.slice(main.indexOf("function detail(){"),main.indexOf("\nfunction ",main.indexOf("function detail(){")+1));
+assert(!detailTemplate.includes("Read the sponsored Book Blast spotlight"));
+assert(!detailTemplate.includes("Read original editorial feature"));
+assert(detailTemplate.includes("Sponsored Book Blast</span>"));
+assert(!main.includes("↗"));
 assert(main.includes('reviewEditor(b)'));
 console.log("Book details tests passed: 42 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");
