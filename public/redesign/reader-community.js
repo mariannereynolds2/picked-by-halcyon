@@ -28,10 +28,54 @@ function communityHomePanel(){
 async function loadCommunityHome(){
  const panel=$("#community-home-reviews");if(!panel)return;
  try{
-  const res=await readerAPI(activityURL("all","latest",0,3));
+  let page=0,more=true,index=0,busy=false;
+  const cards=[],seen=new Set();
+  async function fetchPage(){
+   const res=await readerAPI(activityURL("all","latest",page,15));
+   page++;
+   more=res.hasMore && res.reviews.length>0;
+   for(const review of res.reviews){
+    if(seen.has(review.id))continue;
+    const html=activityCard(review,true);
+    if(html){seen.add(review.id);cards.push(html)}
+   }
+  }
+  while(panel.isConnected && cards.length<2 && more)await fetchPage();
   if(!panel.isConnected)return;
-  const cards=res.reviews.map(r=>activityCard(r,true)).filter(Boolean);
-  panel.innerHTML=cards.length?'<div class="activity-home-grid">'+cards.join("")+'</div>':'<div class="activity-empty"><h3>Be the first to share a review.</h3><p>Find a book you have read and tell fellow readers what you thought.</p><a class="button outline" href="'+url("catalog")+'">Explore books</a></div>';
+  if(!cards.length){
+   panel.innerHTML='<div class="activity-empty"><h3>Be the first to share a review.</h3><p>Find a book you have read and tell fellow readers what you thought.</p><a class="button outline" href="'+url("catalog")+'">Explore books</a></div>';
+   return;
+  }
+  panel.innerHTML='<div class="activity-home-grid">'+cards[0]+'</div>';
+  if(cards.length===1)return;
+  const grid=panel.firstElementChild;
+  const controls=document.createElement("div");
+  controls.className="review-controls";
+  controls.innerHTML='<button type="button" class="rail-arrow previous" aria-label="Previous review" disabled>‹</button><button type="button" class="rail-arrow next" aria-label="Next review">›</button>';
+  panel.previousElementSibling.append(controls);
+  const [prev,next]=controls.children;
+  const status=document.createElement("span");
+  panel.append(status);
+  async function move(step){
+   if(busy)return;
+   busy=true;
+   status.textContent="";
+   try{
+    while(panel.isConnected && index+step>=cards.length && more)await fetchPage();
+    if(!panel.isConnected || index+step<0 || index+step>=cards.length)return;
+    // Keep likes and other changes when revisiting a review.
+    cards[index]=grid.innerHTML;
+    index+=step;
+    grid.innerHTML=cards[index];
+   }catch{status.textContent="Couldn’t load more reviews. Please try again."}
+   finally{
+    busy=false;
+    prev.disabled=index===0;
+    next.disabled=index===cards.length-1&&!more;
+   }
+  }
+  prev.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
  }catch{if(panel.isConnected)panel.innerHTML='<div class="activity-empty"><p>Reader activity is temporarily unavailable.</p><a href="'+url("community")+'">Visit the community</a></div>'}
 }
 function communityRecommendations(){
