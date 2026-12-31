@@ -816,7 +816,7 @@ a.activity-handle:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:550px){.community-side{grid-template-columns:1fr}.activity-card{padding:15px}.activity-person{gap:9px;margin-bottom:14px}.activity-initial{width:34px;height:34px}.activity-follow{font-size:11px;padding:6px}.activity-review{grid-template-columns:67px minmax(0,1fr);gap:13px}.activity-review-copy h3{font-size:20px}.activity-body{font-size:14px}.activity-footer{gap:10px}.activity-report{margin-left:0}.community-toolbar{align-items:flex-start}.community-tabs{gap:12px}.community-sort select{max-width:135px}.activity-home-grid{grid-template-columns:1fr}}
 
 /* Edition-specific, dated retailer price shown beside the existing purchase link. */
-.retailer-price{border:1px solid var(--line);background:#fff;padding:13px 14px 12px;display:grid;gap:6px}
+.retailer-price{border:1px solid var(--line);background:#fff;padding:13px 14px 12px;display:grid;gap:6px;text-decoration:none;font-weight:400}
 .retailer-price-top{display:grid;gap:4px}
 .retailer-price-top>span{font-size:12px;font-weight:600;color:var(--muted)}
 .retailer-price-top>strong{font-family:var(--serif);font-size:25px;line-height:1.2;font-weight:600;color:var(--green)}
