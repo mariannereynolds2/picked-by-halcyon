@@ -9,6 +9,16 @@ const ctx=vm.createContext({esc});
 vm.runInContext(render,ctx);
 const price=b=>{ctx.book=b;return vm.runInContext("retailerPrice(book)",ctx)};
 const expected={
+ "legacy-098":["Paperback","price",1665,"US$16.65"],
+ "legacy-099":["Paperback","price",1029,"US$10.29"],
+ "legacy-100":["Kindle","price",99,"US$0.99"],
+ "legacy-101":["Kindle","price",99,"US$0.99"],
+ "legacy-102":["Kindle","price",99,"US$0.99"],
+ "legacy-103":["Mass Market Paperback","price",799,"US$7.99"],
+ "legacy-104":["Paperback","price",1250,"US$12.50"],
+ "legacy-105":["Paperback","price",1345,"US$13.45"],
+ "legacy-106":["Kindle","price",399,"US$3.99"],
+ "legacy-107":["Kindle","price",299,"US$2.99"],
  "legacy-108":["Paperback","price",1995,"US$19.95"],
  "legacy-109":["Paperback","price",1595,"US$15.95"],
  "legacy-111":["Paperback","price",799,"US$7.99"],
@@ -32,7 +42,7 @@ const expected={
  "legacy-129":["Paperback","price",988,"US$9.88"],
  "legacy-130":["Paperback","price",1088,"US$10.88"]
 };
-assert.equal(catalog.books.filter(b=>b.retailerOffer).length,22);
+assert.equal(catalog.books.filter(b=>b.retailerOffer).length,32);
 for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
@@ -47,4 +57,4 @@ assert.equal(price({}),"");
 assert.equal(price({retailerOffer:{retailer:"Amazon",currency:"USD",format:"Paperback",kind:"price",observedOn:"2026-12-31",amountCents:-1}}),"");
 assert(main.includes("retailerPrice(b)+amazonButton(b,'detail-amazon')"));
 assert(main.includes('reviewEditor(b)'));
-console.log("Book details tests passed: 22 matched descriptions and edition-specific price snapshots, 1 unavailable, 1 from-price; no unsupported prices.");
+console.log("Book details tests passed: 32 matched descriptions and edition-specific price snapshots, 1 unavailable, 1 from-price; no unsupported prices.");

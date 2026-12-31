@@ -55,7 +55,7 @@ function avatar(a){const initials=esc(a.name.split(" ").filter(Boolean).map(s=>s
 document.addEventListener("error",e=>{let image=e.target;if(image instanceof HTMLImageElement&&image.dataset.initials){const replacement=document.createElement("span");replacement.className="author-avatar";replacement.textContent=image.dataset.initials;image.replaceWith(replacement)}},true);
 // Amazon price snapshots are edition-specific and never treated as a live checkout price.
 function retailerPrice(b){
- const offer=b.retailerOffer;if(!offer||offer.retailer!=="Amazon"||offer.currency!=="USD"||!["Kindle","Paperback","Hardcover","Audiobook"].includes(offer.format)||!/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)||!["price","from","unavailable"].includes(offer.kind))return "";
+ const offer=b.retailerOffer;if(!offer||offer.retailer!=="Amazon"||offer.currency!=="USD"||!["Kindle","Paperback","Mass Market Paperback","Hardcover","Audiobook"].includes(offer.format)||!/^\d{4}-\d{2}-\d{2}$/.test(offer.observedOn)||!["price","from","unavailable"].includes(offer.kind))return "";
  const date=new Date(offer.observedOn+"T12:00:00Z");if(!Number.isFinite(date.getTime()))return "";
  const checked=date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
  const unavailable=offer.kind==="unavailable";
@@ -182,10 +182,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-book-details3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-book-details4";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-book-details3";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-book-details4";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);
