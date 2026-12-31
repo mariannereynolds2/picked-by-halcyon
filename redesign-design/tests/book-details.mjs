@@ -9,6 +9,16 @@ const ctx=vm.createContext({esc});
 vm.runInContext(render,ctx);
 const price=b=>{ctx.book=b;return vm.runInContext("retailerPrice(book)",ctx)};
 const expected={
+ "legacy-070":["Kindle","price",599,"US$5.99"],
+ "legacy-088":["Audiobook","price",1899,"US$18.99"],
+ "legacy-089":["Kindle","price",599,"US$5.99"],
+ "legacy-091":["Kindle","price",399,"US$3.99"],
+ "legacy-092":["Kindle","price",399,"US$3.99"],
+ "legacy-093":["Paperback","price",1399,"US$13.99"],
+ "legacy-094":["Kindle","price",99,"US$0.99"],
+ "legacy-095":["Kindle","price",99,"US$0.99"],
+ "legacy-096":["Kindle","price",99,"US$0.99"],
+ "legacy-097":["Kindle","price",499,"US$4.99"],
  "legacy-098":["Paperback","price",1665,"US$16.65"],
  "legacy-099":["Paperback","price",1029,"US$10.29"],
  "legacy-100":["Kindle","price",99,"US$0.99"],
@@ -42,7 +52,7 @@ const expected={
  "legacy-129":["Paperback","price",988,"US$9.88"],
  "legacy-130":["Paperback","price",1088,"US$10.88"]
 };
-assert.equal(catalog.books.filter(b=>b.retailerOffer).length,32);
+assert.equal(catalog.books.filter(b=>b.retailerOffer).length,42);
 for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
@@ -53,8 +63,12 @@ for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
 }
 assert(price(catalog.books.find(b=>b.id==="legacy-122")).includes("Used (very good)"));
 assert(price(catalog.books.find(b=>b.id==="legacy-115")).includes("Audiobook (purchase)"));
+const collector=catalog.books.find(b=>b.id==="legacy-090");
+assert(collector.description.length>250);assert.equal(collector.descriptionSource,"Synopsis based on the supplied Goodreads listing.");
+assert.equal(price(collector),"");
+assert.deepEqual(catalog.books.find(b=>b.id==="legacy-070").retailerOffer,catalog.books.find(b=>b.id==="legacy-089").retailerOffer);
 assert.equal(price({}),"");
 assert.equal(price({retailerOffer:{retailer:"Amazon",currency:"USD",format:"Paperback",kind:"price",observedOn:"2026-12-31",amountCents:-1}}),"");
 assert(main.includes("retailerPrice(b)+amazonButton(b,'detail-amazon')"));
 assert(main.includes('reviewEditor(b)'));
-console.log("Book details tests passed: 32 matched descriptions and edition-specific price snapshots, 1 unavailable, 1 from-price; no unsupported prices.");
+console.log("Book details tests passed: 42 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");
