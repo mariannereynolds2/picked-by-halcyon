@@ -164,7 +164,62 @@ function tile(title,sub,href){
  return '<a class="image-tile photo-tile tile-'+kind+'" href="'+href+'"><div class="tile-copy"><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p></div></a>'
 }
 function plusPhoto(){const books=data.books.filter(b=>b.plusFeatured);return '<div class="plus-visual"><img class="plus-background" src="picked-plus-books.webp" alt="Physical mockups of Harbinger: The Prophet’s Game and The Wedding People beside a tablet and phone" width="1800" height="600"><div class="tablet-screen" aria-label="Four bestselling book covers">'+books.map(b=>cover(b)).join("")+'</div><div class="phone-screen">'+(books[0]?cover(books[0]):"")+'</div></div>'}
-function home(){const cur=hiddenBooks(),best=data.books.filter(b=>b.bestselling).sort((a,b)=>Number(!!a.plusFeatured)-Number(!!b.plusFeatured)),recent=[...data.books].sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date))).slice(0,15),authors=[...data.authors.filter(a=>a.blastSlug),...data.authors.filter(a=>!a.blastSlug&&a.photo)];root.innerHTML='<div class="wrap">'+section("Early Year Reads <span class=\'subtle\'>(Hidden Gems)</span>",cur,mini,{compact:true,view:url("hidden")})+section("Best-selling authors",best,card)+ '<section class="section"><a href="'+url("plus")+'" class="photo-banner plus-banner">'+plusPhoto()+'<div class="banner-text"><h2>Picked <em>Plus</em></h2><p>Make more room for the books you love.</p><span class="button">Explore Picked Plus</span></div></a></section>' +section("New releases &amp; recent picks",recent,card,{view:url("catalog",{recent:"yes"})})+ '<section class="section"><a class="photo-banner winter-banner" href="'+url(account?("library"):"signup")+'"><img src="reading-photo.webp" alt="" width="1800" height="600"><div class="banner-text"><h2>A new chapter awaits.</h2><p>Build your reading list for the year ahead.</p><span class="button">'+(account?"My reading lists":"Create your free account")+'</span></div></a></section>'+communityHomePanel()+'<section class="section"><div class="section-head"><h2>Book clubs</h2><a href="'+url("club")+'">Explore book clubs</a></div><a class="image-tile photo-tile tile-wide tile-club" href="'+url("club")+'"><div class="tile-copy"><h3>Read together.</h3><p>Conversation starters and reading planners for your next book club.</p></div></a></section>'+section("Authors",authors,authorCard,{authors:true,view:url("authors")})+authorHomePanel()+'<section class="section"><div class="section-head"><h2>Events</h2><a href="'+url("events")+'">View events</a></div><div class="tiles">'+tile("Book Blast","Explore our featured Book Blast authors.",blastLink())+tile("Book club resources","Plan your next reading group.",clubResource("book-club-reading-planner"))+tile("Editorial picks","Discover the latest selections.",url("catalog",{featured:"yes"}))+'</div></section></div>'}
+const homeGenreIcons={"Romance":"romance","Fantasy":"fantasy","Mystery & Thriller":"thriller","Historical Fiction":"historical","Literary Fiction":"literary","Horror & Science Fiction":"horror-scifi","Young Adult":"young-adult","Nonfiction":"nonfiction","Memoir & Biography":"memoir","Faith & Spirituality":"spirituality"};
+function homeGenres(){
+ return '<section class="section home-genres" aria-labelledby="home-genre-heading"><div class="section-head"><h2 id="home-genre-heading">Browse by genre</h2><a href="'+url("catalog")+'">All books</a></div><div class="home-genre-grid">'+F.concat(N).map(g=>'<a class="home-genre" href="'+url("catalog",{genre:g})+'"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="homepage-genre-icons.svg?v=1#'+homeGenreIcons[g]+'"></use></svg><span>'+esc(g)+'</span></a>').join("")+'</div></section>';
+}
+function homeUnique(books){
+ const seen=new Set();return books.filter(b=>{const key=b.title.toLowerCase()+"|"+b.author.toLowerCase();if(seen.has(key))return false;seen.add(key);return true});
+}
+function homeEditorialPool(books=data.books){
+ const preferred=["legacy-006","legacy-008","legacy-005","legacy-002","oct2026-falling-like-snow","legacy-001","legacy-003","legacy-004","legacy-007","legacy-018"];
+ const qualifying=b=>b.image&&b.editorial&&b.description&&!b.blastSlug;
+ return homeUnique([...preferred.map(id=>books.find(b=>b.id===id)).filter(b=>b&&qualifying(b)),...books.filter(qualifying)]);
+}
+function homeWeeklyBook(pool,now=Date.now()){
+ // Stable rotation each Monday UTC, drawn from books with an existing editorial feature.
+ const week=Math.floor((now+3*86400000)/604800000);
+ const rotation=pool.slice(0,Math.min(pool.length,10));
+ return rotation.length?rotation[((week%rotation.length)+rotation.length)%rotation.length]:null;
+}
+function homeEditorialCard(b){
+ return '<article class="home-editorial-book"><a href="'+bookURL(b)+'"><span class="home-editorial-cover">'+cover(b)+'</span><h3>'+esc(b.title)+'</h3><span class="author">'+esc(b.author)+'</span></a></article>';
+}
+function homeOpening(pool){
+ const featured=homeWeeklyBook(pool),picks=pool.filter(b=>b.id!==featured?.id).slice(0,5);
+ return '<section class="home-opening" aria-label="Discover books">'+(featured?'<article class="home-spotlight"><h1>Book of the Week</h1><div class="home-spotlight-main"><a class="home-spotlight-cover" href="'+bookURL(featured)+'" aria-label="'+esc(featured.title)+'">'+cover(featured)+'</a><div class="home-spotlight-info"><p class="home-spotlight-genre">'+esc(featured.genres[0]||"Fiction")+'</p><h2><a href="'+bookURL(featured)+'">'+esc(featured.title)+'</a></h2><p class="home-spotlight-author">By '+esc(featured.author)+'</p><p class="home-spotlight-hook">'+esc(featured.hook||featured.description)+'</p><a class="button" href="'+bookURL(featured)+'">Discover this book</a></div></div></article>':'')+'<div class="home-editorial"><div class="section-head"><h2>Editor’s picks</h2><a href="'+url("hidden")+'">More picks</a></div><div class="home-editorial-grid">'+picks.map(homeEditorialCard).join("")+'</div></div></section>';
+}
+function homeDealOffer(b){
+ // A paid membership or unverified, approximate, used-only, or from-price offer is not a confirmed purchase price.
+ return bookOffers(b).filter(o=>o.kind==="price"&&!o.estimated&&!o.condition&&o.amountCents<500).sort((a,b)=>a.amountCents-b.amountCents)[0]||null;
+}
+function homeShelfCard(b){
+ const item=card(b);
+ return b.blastSlug?item.replace('</article>','<span class="home-sponsored">Sponsored Book Blast</span></article>'):item;
+}
+function homeDealCard(b){
+ const offer=homeDealOffer(b);
+ return homeShelfCard(b).replace('</article>','<p class="home-deal-price"><strong>'+esc(offerLabel(offer))+'</strong><span>'+esc(offer.format)+'</span></p></article>');
+}
+function homeDiscoverCard(title,description,link,img,linkText){
+ return '<a class="home-discovery-card" href="'+link+'"><img src="'+img+'" alt="" loading="lazy" width="400" height="270"><div><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p><span>'+esc(linkText)+'</span></div></a>';
+}
+function home(){
+ const pool=homeEditorialPool(),cur=hiddenBooks().filter(b=>!b.blastSlug),best=data.books.filter(b=>b.bestselling).sort((a,b)=>Number(!!a.plusFeatured)-Number(!!b.plusFeatured)),recent=[...data.books].sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date))).slice(0,15),authors=[...data.authors.filter(a=>a.blastSlug),...data.authors.filter(a=>!a.blastSlug&&a.photo)],deals=homeUnique(data.books.filter(b=>homeDealOffer(b))),sponsored=blastFirst(data.books.filter(b=>b.blastSlug));
+ root.innerHTML='<div class="wrap reader-home">'+homeOpening(pool)+homeGenres()+
+ (deals.length?section("Book deals under $5",deals,homeDealCard,{note:"Indicative US prices · Check the retailer for current offers"}):"")+
+ section("Hidden Gems",cur,mini,{compact:true,view:url("hidden")})+
+ section("New releases &amp; recent picks",recent,homeShelfCard,{view:url("catalog",{recent:"yes"})})+
+ section("Best-selling authors",best,homeShelfCard,{view:url("catalog",{best:"yes"})})+
+ '<section class="section home-reader-tools" aria-label="Your reading life"><div class="home-tool home-plus-tool"><div><h2>Picked <em>Plus</em></h2><p>Exclusive recommendations and first access to curated selections.</p></div><a class="button" href="'+url("plus")+'">Explore Picked Plus</a></div><div class="home-tool"><div><h2>A reading list of your own.</h2><p>Save discoveries and keep track of what you want to read.</p></div><a class="button outline" href="'+url(account?"library":"signup")+'">'+(account?"My reading lists":"Create your free account")+'</a></div></section>'+
+ communityHomePanel()+
+ '<section class="section home-discovery"><div class="section-head"><h2>Read, connect &amp; discover</h2></div><div class="home-discovery-grid">'+homeDiscoverCard("Book clubs","Find a reading group, choose books together and share reading ideas.",url("club"),"homepage-book-club.webp","Explore book clubs")+homeDiscoverCard("Behind the book","Discover the people behind the stories, explore their profiles and find more of their books.",url("authors"),"homepage-behind-book.webp","Meet the authors")+'</div></section>'+
+ section("Discover new authors",authors,authorCard,{authors:true,view:url("authors")})+
+ (sponsored.length?section("Book Blast",sponsored,homeShelfCard,{view:blastLink(),note:"Sponsored book spotlights"}):"")+
+ authorHomePanel()+
+ '<section class="section home-events"><div class="section-head"><h2>Events &amp; resources</h2><a href="'+url("events")+'">View events</a></div><div class="home-events-grid"><a href="'+blastLink()+'"><strong>Book Blast</strong><span>Explore featured books and authors.</span></a><a href="'+clubResource("book-club-reading-planner")+'"><strong>Book club resources</strong><span>Plan your next reading group.</span></a><a href="'+url("catalog",{featured:"yes"})+'"><strong>Featured books</strong><span>Explore our latest selections.</span></a></div></section>'+
+ '<section class="section home-newsletter"><div><h2>The reader letter</h2><p>Curated book recommendations, author spotlights and reading lists in your inbox.</p></div><a class="button" href="'+url("plus")+'#reader-letter">Join our free newsletter</a></section></div>';
+}
 function findBook(id){return data.books.find(b=>b.id===id)}
 function crumbs(b){let g=b.genres[0]||"Books";return '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="'+url("catalog")+'">All books</a> › <a href="'+url("catalog",{genre:g})+'">'+esc(g)+'</a>'+(b.tag?' › <a href="'+url("catalog",{genre:g,sub:b.tag})+'">'+esc(b.tag)+'</a>':"")+'</nav>'}
 function detail(){
