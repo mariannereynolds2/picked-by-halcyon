@@ -169,10 +169,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-reader-community1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-reader-community2";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-reader-community1";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-reader-community2";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);

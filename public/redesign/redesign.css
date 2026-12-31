@@ -304,7 +304,7 @@ progress::-moz-progress-bar{background:var(--green)}
 
 /* Shared community ratings, distinct from a reader's personal voting controls. */
 .book-stars.community-stars{gap:2px;align-items:center}
-.community-stars .star-glyph,.personal-stars .star-glyph,.review-vote .star-glyph{display:inline-block;position:relative;line-height:1;font-family:Arial,sans-serif;font-style:normal;font-weight:400;white-space:nowrap;font-size:inherit}
+.community-stars .star-glyph,.personal-stars .star-glyph,.review-vote .star-glyph,.activity-rating .star-glyph{display:inline-block;position:relative;line-height:1;font-family:Arial,sans-serif;font-style:normal;font-weight:400;white-space:nowrap;font-size:inherit}
 .star-glyph .star-base{color:#baad9a}
 .star-glyph .star-solid{position:absolute;inset:0 auto 0 0;width:var(--fill,0%);overflow:hidden;color:#ab772a}
 .community-stars button{font-size:18px;width:20px;height:26px;flex:0 0 20px;color:var(--gold);border-radius:3px}
@@ -777,7 +777,7 @@ a.activity-handle:hover{text-decoration:underline;text-underline-offset:3px}
 .activity-book-author{font-size:12px;color:var(--muted);margin:0 0 9px}
 .activity-rating{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-size:12px;margin:0 0 8px}
 .activity-rating>span:first-child{display:inline-flex;gap:2px;align-items:center}
-.activity-rating svg{width:14px;height:14px}
+.activity-rating .star-glyph{font-size:16px}
 .activity-body{font-size:15px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink);margin:3px 0 0}
 .activity-footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:20px;font-size:12px;color:var(--green)}
 .activity-footer>a:not(.activity-like){text-decoration:underline;text-underline-offset:3px}
