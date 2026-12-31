@@ -999,3 +999,15 @@ a.activity-handle:hover{text-decoration:underline;text-underline-offset:3px}
 .author-service a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .author-services .service-note{font-size:14px;color:var(--muted)}
 .author-submit-hero .button{margin:5px 6px 5px 0}
+
+.read-choice .pick-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;margin-top:auto}
+.pick-stars button,.pick-want{border:0;padding:0;background:transparent;color:var(--muted);min-height:40px;cursor:pointer}
+.pick-stars button{font-size:clamp(18px,2vw,24px);line-height:1}
+.pick-stars .filled{color:#98631a}
+.pick-stars button:hover{background:var(--sand)}
+.read-choice .pick-want{font:600 12px/1.25 var(--sans);width:100%;border:1px solid var(--green);color:var(--green);border-radius:4px}
+.pick-want[aria-pressed=true]{background:var(--green);color:white}
+#first-review textarea{width:100%;padding:12px;border:1px solid var(--line);font:inherit;resize:vertical}
+#first-review select{width:100%;min-width:0}
+#read-count{white-space:normal}
+@media(max-width:480px){.reading-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.select-progress{flex-wrap:wrap}.select-progress progress{width:100%}}

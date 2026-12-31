@@ -238,7 +238,7 @@ export async function onRequest({request:req,env,params}){
      return json({ok:true,account:a?await profile(db,a):null,state:a?await state(db,a.id):null});
    }
    if(req.method!=="POST")return err("Method not allowed.",405);
-   const b=await readBody(req,action==="profile-details"?200000:10000);
+   const b=await readBody(req,action==="profile-details"?200000:action==="onboard-books"?64000:10000);
    if(!b||typeof b!=="object"||Array.isArray(b))return err("Invalid request.");
    if(action==="plus-inquiry"||action==="blast-inquiry"||action==="reader-letter"||action==="editorial-contact")return editorialRequest(db,env,req,b,action==="plus-inquiry"?"plus":action==="blast-inquiry"?"blast":action==="editorial-contact"?"contact":"letter");
    if(action==="showcase-author-news")return showcaseNewsletter(db,env,req,b);
@@ -424,20 +424,38 @@ export async function onRequest({request:req,env,params}){
    }
    if(action==="onboard-books"){
      const p=await profile(db,a);if(p.stage!=="books")return err("Finish the preceding onboarding step first.",409);
-     const ids=Array.isArray(b.ids)?[...new Set(b.ids)]:[];
-     if(ids.length<20||ids.length>138||ids.some(id=>typeof id!=="string"||id.length>100))return err("Select at least 20 different books you have read.");
-     const stored=JSON.stringify(ids);
-     const count=await db.prepare("SELECT COUNT(*) AS n FROM reader_catalog_books WHERE id IN (SELECT value FROM json_each(?))").bind(stored).first();
-     if(Number(count.n)!==ids.length)return err("One of the selected books was not found.");
-     await db.batch([
-       db.prepare("INSERT INTO reader_book_state(reader_id,book_id,shelf) SELECT ?,id,'read' FROM reader_catalog_books WHERE id IN (SELECT value FROM json_each(?)) ON CONFLICT(reader_id,book_id) DO UPDATE SET shelf='read'").bind(a.id,stored),
-       db.prepare("UPDATE reader_profiles SET stage='goal' WHERE reader_id=? AND stage='books'").bind(a.id)
-     ]);
+     if(!Array.isArray(b.want)||!b.ratings||typeof b.ratings!=="object"||Array.isArray(b.ratings))return err("Refresh the page to use the new bookshelf.");
+     const rated=Object.entries(b.ratings);
+     const picks=[...b.want.map(id=>[id,null]),...rated];
+     if(picks.length<20||picks.length>1000||new Set(picks.map(([id])=>id)).size!==picks.length||
+        picks.some(([id])=>typeof id!=="string"||!id||id.length>100))return err("Choose at least 20 different books.");
+     if(rated.some(([,v])=>!Number.isInteger(v)||v<1||v>5))return err("Choose between one and five stars.");
+     const stored=JSON.stringify(picks);
+     const count=await db.prepare("SELECT COUNT(*) AS n FROM reader_catalog_books WHERE id IN (SELECT json_extract(value,'$[0]') FROM json_each(?))").bind(stored).first();
+     if(Number(count.n)!==picks.length)return err("One of the selected books was not found.");
+     const now=Date.now();
+     const statements=[
+       db.prepare("INSERT INTO reader_book_state(reader_id,book_id,shelf,rating) SELECT ?,json_extract(value,'$[0]'),CASE WHEN json_extract(value,'$[1]') IS NULL THEN 'want' ELSE 'read' END,json_extract(value,'$[1]') FROM json_each(?) WHERE EXISTS(SELECT 1 FROM reader_profiles WHERE reader_id=? AND stage='books') ON CONFLICT(reader_id,book_id) DO UPDATE SET shelf=excluded.shelf,rating=COALESCE(excluded.rating,reader_book_state.rating)").bind(a.id,stored,a.id)
+     ];
+     if(rated.length){
+       const id=b.review?.id,review=typeof b.review?.body==="string"?b.review.body.trim():"";
+       if(!p.username||!rated.some(([key])=>key===id)||!review||review.length>4000)return err("Write a review for one book you rated.");
+       if(!await attempt(db,req,a.email,"community-review",15,60))return err("Please try again later.",429);
+       const reviewId=crypto.randomUUID();
+       statements.push(
+        db.prepare("INSERT INTO reader_public_ratings(reader_id,book_id,rating,updated_at) SELECT ?,key,value,? FROM json_each(?) WHERE EXISTS(SELECT 1 FROM reader_profiles WHERE reader_id=? AND stage='books') ON CONFLICT(reader_id,book_id) DO UPDATE SET rating=excluded.rating,updated_at=excluded.updated_at").bind(a.id,now,JSON.stringify(b.ratings),a.id),
+        db.prepare("INSERT INTO reader_public_reviews(id,reader_id,book_id,body,published_at,updated_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM reader_profiles WHERE reader_id=? AND stage='books')").bind(reviewId,a.id,id,review,now,now,a.id),
+        db.prepare("UPDATE reader_book_state SET review=? WHERE reader_id=? AND book_id=? AND EXISTS(SELECT 1 FROM reader_public_reviews WHERE id=?)").bind(review,a.id,id,reviewId),
+        db.prepare("INSERT INTO reader_review_attribution(review_id) SELECT id FROM reader_public_reviews WHERE id=?").bind(reviewId)
+       );
+     }else if(b.review)return err("Only review a book you rated.");
+     statements.push(db.prepare("UPDATE reader_profiles SET stage='goal' WHERE reader_id=? AND stage='books'").bind(a.id));
+     await db.batch(statements);
      return json({ok:true,account:await profile(db,a),state:await state(db,a.id)});
    }
    if(action==="goal"){
      const p=await profile(db,a),year=new Date().getUTCFullYear();
-     if(!["goal","complete"].includes(p.stage))return err("Select your previously read books first.",409);
+     if(!["goal","complete"].includes(p.stage))return err("Choose your 20 books first.",409);
      if(!Number.isInteger(b.goal)||b.goal<1||b.goal>1000||!Number.isInteger(b.year)||![year,year+1].includes(b.year))return err("Enter a reading goal between 1 and 1,000 books for this year or next year.");
      await db.batch([
        db.prepare("UPDATE reader_profiles SET goal=?,goal_year=?,stage='complete' WHERE reader_id=?").bind(b.goal,b.year,a.id),

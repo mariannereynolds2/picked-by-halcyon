@@ -1,6 +1,6 @@
 "use strict";
 // Registration and onboarding retain Picked's own editorial styling and private reader data.
-let signupChallenge=null,chosenReads=new Set(),onboardingFilter={text:"",genre:""};
+let signupChallenge=null;
 try{signupChallenge=JSON.parse(sessionStorage.getItem("pbh-signup-challenge")||"null")}catch{}
 function saveChallenge(value){signupChallenge=value;try{if(value)sessionStorage.setItem("pbh-signup-challenge",JSON.stringify(value));else sessionStorage.removeItem("pbh-signup-challenge")}catch{}}
 async function derivePassword(email,password){
@@ -9,7 +9,7 @@ async function derivePassword(email,password){
  return Array.from(new Uint8Array(bits),v=>v.toString(16).padStart(2,"0")).join("");
 }
 function setupSteps(active){
- return '<ol class="setup-steps" aria-label="Registration progress">'+["Your account","Verify email","Reading history","Reading goal"].map((label,i)=>'<li class="'+(i===active?"current":i<active?"done":"")+'" '+(i===active?'aria-current="step"':'')+'><span>'+(i<active?"✓":i+1)+'</span><b>'+esc(label)+'</b></li>').join("")+'</ol>';
+ return '<ol class="setup-steps" aria-label="Registration progress">'+["Your account","Verify email","Your books","Reading goal"].map((label,i)=>'<li class="'+(i===active?"current":i<active?"done":"")+'" '+(i===active?'aria-current="step"':'')+'><span>'+(i<active?"✓":i+1)+'</span><b>'+esc(label)+'</b></li>').join("")+'</ol>';
 }
 function formStatus(message){const el=$("#setup-status");if(el)el.textContent=message||""}
 function setupLayout(step,content,extra=""){
@@ -43,22 +43,93 @@ function onboarding(){
   submitBusy($("#confirm-step"),async()=>{applySession(await readerAPI("onboard-start",{}));header();onboarding()});return;
  }
  if(account.stage==="books"){
-  if(!chosenReads.size)Object.entries(local.saved).forEach(([id,shelf])=>{if(shelf==="read")chosenReads.add(id)});
-  setupLayout(2,'<div class="setup-heading"><h1>What have you read?</h1><p>Select at least 20 books you have already finished. They will be added to your Finished shelf.</p></div><div class="reading-select-tools"><input id="reading-search" type="search" placeholder="Search by title or author" aria-label="Search books" value="'+esc(onboardingFilter.text)+'"><select id="reading-genre" aria-label="Filter by genre"><option value="">All genres</option>'+F.concat(N).map(g=>'<option '+(onboardingFilter.genre===g?"selected":"")+'>'+esc(g)+'</option>').join("")+'</select></div><div class="select-progress"><strong id="read-count"></strong><progress id="read-progress" max="20" value="0" aria-label="Books selected"></progress></div><div id="reading-grid" class="reading-select-grid"></div><p id="read-results" class="setup-note"></p><div class="setup-bottom"><p id="setup-status" class="setup-status" role="status"></p><button class="button" id="reading-next" type="button" disabled>Next: reading goal</button></div>',"setup-wide");
-  const update=()=>{const n=chosenReads.size;$("#read-count").textContent=n+" / 20 books selected";$("#read-progress").value=Math.min(n,20);$("#reading-next").disabled=n<20};
-  const draw=()=>{const t=onboardingFilter.text.trim().toLowerCase(),g=onboardingFilter.genre;let books=data.books.filter(b=>(!t||(b.title+" "+b.author).toLowerCase().includes(t))&&(!g||b.genres.includes(g)));if(!g&&!t)books.sort((a,b)=>Number(b.genres.some(x=>account.genres.includes(x)))-Number(a.genres.some(x=>account.genres.includes(x))));
-   $("#reading-grid").innerHTML=books.map(b=>'<button type="button" class="read-choice '+(chosenReads.has(b.id)?"selected":"")+'" data-pick="'+esc(b.id)+'" aria-pressed="'+chosenReads.has(b.id)+'"><span class="choice-cover">'+cover(b)+'<span class="choice-check" aria-hidden="true">'+(chosenReads.has(b.id)?"✓":"+")+'</span></span><span class="choice-title">'+esc(b.title)+'</span><span class="choice-author">'+esc(b.author)+'</span><span class="choice-label">'+(chosenReads.has(b.id)?"Finished":"Mark as read")+'</span></button>').join("");
-   $("#read-results").textContent=books.length?books.length+" books shown":"No matching books. Try a different search or genre.";update()};
-  $("#reading-search").oninput=e=>{onboardingFilter.text=e.target.value;draw()};
-  $("#reading-genre").onchange=e=>{onboardingFilter.genre=e.target.value;draw()};
-  $("#reading-grid").onclick=e=>{const btn=e.target.closest("[data-pick]");if(!btn)return;const id=btn.dataset.pick;if(chosenReads.has(id))chosenReads.delete(id);else chosenReads.add(id);const yes=chosenReads.has(id);btn.classList.toggle("selected",yes);btn.setAttribute("aria-pressed",String(yes));btn.querySelector(".choice-check").textContent=yes?"✓":"+";btn.querySelector(".choice-label").textContent=yes?"Finished":"Mark as read";update()};
-  $("#reading-next").onclick=async()=>{const btn=$("#reading-next");btn.disabled=true;try{applySession(await readerAPI("onboard-books",{ids:[...chosenReads]}));chosenReads.clear();header();onboarding();window.scrollTo(0,0)}catch(e){formStatus(e.message);update()}};draw();return;
+  const picks=new Map(), filter={text:"",genre:""};
+  let draft="",reviewId="",busy=false;
+  const rated=()=>data.books.filter(b=>picks.get(b.id)>0);
+  async function save(){
+   if(busy)return;
+   busy=true;
+   const panel=$(".setup-panel");panel.inert=true;
+   try{
+    const ratings=Object.fromEntries([...picks].filter(([,score])=>score>0));
+    const want=[...picks].filter(([,score])=>!score).map(([id])=>id);
+    const payload={ratings,want};
+    if(rated().length)payload.review={id:reviewId,body:draft.trim()};
+    applySession(await readerAPI("onboard-books",payload));
+    header();onboarding();window.scrollTo(0,0);
+   }catch(error){formStatus(error.message)}finally{busy=false;panel.inert=false}
+  }
+  function reviewStep(){
+   const books=rated();
+   if(!books.some(b=>b.id===reviewId)){reviewId=books[0].id;draft=""}
+   setupLayout(2,`<div class="setup-heading"><h1>Write your first review</h1><p>Choose a book you rated. What stayed with you? Tell other readers what worked for you or what fell short.</p></div>
+    <form class="setup-form" id="first-review">
+     <label for="review-book">Book you’ve read</label>
+     <select id="review-book">${books.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===reviewId?'selected':'')+'>'+esc(b.title)+' by '+esc(b.author)+' ('+picks.get(b.id)+'/5)</option>').join("")}</select>
+     <label for="first-text">Your review</label>
+     <textarea id="first-text" rows="5" required maxlength="4000" placeholder="Share your honest opinion"></textarea>
+     <p>Your review and star rating will appear publicly with @${esc(account.username)}. Your other ratings contribute to community scores.</p>
+     <p id="setup-status" class="setup-status" role="alert"></p>
+     <button type="submit" class="button">Publish review and continue</button>
+     <button type="button" id="edit-picks" class="button outline">Back to books</button>
+    </form>`);
+   const field=$("#first-text");field.value=draft;
+   const drafts=new Map();
+   $("#review-book").onchange=e=>{drafts.set(reviewId,field.value);reviewId=e.target.value;field.value=drafts.get(reviewId)||""};
+   $("#edit-picks").onclick=()=>{draft=field.value;choose();window.scrollTo(0,0)};
+   submitBusy($("#first-review"),async()=>{draft=field.value;if(!draft.trim())return formStatus("Write a review before publishing.");await save()});
+   window.scrollTo(0,0);
+  }
+  function choose(){
+   setupLayout(2,'<div class="setup-heading"><h1>Build your bookshelf</h1><p>Choose at least 20 different books. Rate books you’ve read, or add books you’d like to read. Each book counts once.</p><p>Ratings count toward community scores. If you rate a book, you’ll write one public review next. Haven’t read any yet? Choose 20 Want to Read books to go straight to your goal.</p></div><div class="reading-select-tools"><input id="reading-search" type="search" placeholder="Search by title or author" aria-label="Search books" value="'+esc(filter.text)+'"><select id="reading-genre" aria-label="Filter by genre"><option value="">All genres</option>'+F.concat(N).map(g=>'<option '+(filter.genre===g?"selected":"")+'>'+esc(g)+'</option>').join("")+'</select></div><div class="select-progress"><strong id="read-count" aria-live="polite"></strong><progress id="read-progress" max="20" value="0" aria-label="Books selected"></progress></div><div id="reading-grid" class="reading-select-grid"></div><p id="read-results" class="setup-note"></p><div class="setup-bottom"><p id="setup-status" class="setup-status" role="status"></p><button class="button" id="reading-next" type="button" disabled>Continue</button></div>',"setup-wide");
+   const grid=$("#reading-grid");
+   function update(){
+    const n=picks.size,count=rated().length;
+    $("#read-count").textContent=(n<20?n+" of 20":n+" selected")+" · "+count+" rated · "+(n-count)+" to read";
+    $("#read-progress").value=Math.min(n,20);
+    $("#reading-next").disabled=n<20;
+    $("#reading-next").textContent=count?"Next: write a review":"Save and set goal";
+   }
+   function paint(card){
+    const score=picks.get(card.dataset.book);
+    card.classList.toggle("selected",score!==undefined);
+    card.querySelectorAll("[data-score]").forEach(btn=>{
+     const value=Number(btn.dataset.score);
+     btn.setAttribute("aria-pressed",String(value===score));
+     btn.classList.toggle("filled",value>0&&value<=score);
+     if(!value)btn.textContent=score===0?"✓ Want to Read":"Want to Read";
+    });
+   }
+   function draw(){
+    const t=filter.text.trim().toLowerCase(),g=filter.genre;
+    const books=data.books.filter(b=>(!t||(b.title+" "+b.author).toLowerCase().includes(t))&&(!g||b.genres.includes(g)));
+    if(!g&&!t)books.sort((a,b)=>Number(b.genres.some(x=>account.genres.includes(x)))-Number(a.genres.some(x=>account.genres.includes(x))));
+    grid.innerHTML=books.map(b=>`<article class="read-choice" data-book="${esc(b.id)}">
+     <span class="choice-cover">${cover(b)}</span><span class="choice-title">${esc(b.title)}</span><span class="choice-author">${esc(b.author)}</span>
+     <div class="pick-stars" role="group" aria-label="Rate ${esc(b.title)}">${[1,2,3,4,5].map(i=>`<button type="button" data-score="${i}" aria-label="${i} out of 5 stars">★</button>`).join("")}</div>
+     <button type="button" class="pick-want" data-score="0" aria-label="Want to Read: ${esc(b.title)}">Want to Read</button>
+    </article>`).join("");
+    grid.querySelectorAll(".read-choice").forEach(paint);
+    $("#read-results").textContent=books.length?books.length+" books shown":"No matches. Try another title, author or genre.";update();
+   }
+   $("#reading-search").oninput=e=>{filter.text=e.target.value;draw()};
+   $("#reading-genre").onchange=e=>{filter.genre=e.target.value;draw()};
+   grid.onclick=e=>{
+    const btn=e.target.closest("[data-score]");if(!btn||busy)return;
+    const card=btn.closest(".read-choice"),id=card.dataset.book,score=Number(btn.dataset.score);
+    if(picks.get(id)===score)picks.delete(id);else picks.set(id,score);
+    paint(card);update();
+   };
+   $("#reading-next").onclick=()=>{if(picks.size>=20&&!busy)rated().length?reviewStep():save()};
+   draw();
+  }
+  choose();return;
  }
  if(account.stage==="goal")goalForm(true);
 }
 function goalForm(onboard=false){
  const year=new Date().getFullYear(),suggested=new Date().getMonth()===11?year+1:year;
- const html='<div class="setup-heading"><h1>Set your reading goal.</h1><p>Choose how many books you want to finish. Previously read books are already on your shelf and do not count toward your new goal.</p></div><form id="goal-form" class="setup-form"><label for="goal-year">Reading year</label><select id="goal-year">'+[year,year+1].map(y=>'<option value="'+y+'" '+((account.goalYear||suggested)===y?"selected":"")+'>'+y+'</option>').join("")+'</select><label for="goal-number">Books to finish</label><div class="goal-options">'+[12,25,50,100].map(n=>'<button type="button" class="goal-preset" data-goal="'+n+'">'+n+'</button>').join("")+'</div><input id="goal-number" type="number" min="1" max="1000" required value="'+(account.goal||12)+'"><button type="submit" class="button">'+(onboard?"Finish and start discovering":"Save reading goal")+'</button><p id="setup-status" class="setup-status" role="status"></p></form>';
+ const html='<div class="setup-heading"><h1>Set your reading goal.</h1><p>Choose how many books you want to finish. Only books you finish during your goal count toward it.</p></div><form id="goal-form" class="setup-form"><label for="goal-year">Reading year</label><select id="goal-year">'+[year,year+1].map(y=>'<option value="'+y+'" '+((account.goalYear||suggested)===y?"selected":"")+'>'+y+'</option>').join("")+'</select><label for="goal-number">Books to finish</label><div class="goal-options">'+[12,25,50,100].map(n=>'<button type="button" class="goal-preset" data-goal="'+n+'">'+n+'</button>').join("")+'</div><input id="goal-number" type="number" min="1" max="1000" required value="'+(account.goal||12)+'"><button type="submit" class="button">'+(onboard?"Finish and start discovering":"Save reading goal")+'</button><p id="setup-status" class="setup-status" role="status"></p></form>';
  if(onboard)setupLayout(3,html);else root.innerHTML='<div class="wrap setup-wrap"><div class="setup-panel">'+html+'</div></div>';
  document.querySelectorAll(".goal-preset").forEach(b=>b.onclick=()=>{$("#goal-number").value=b.dataset.goal;document.querySelectorAll(".goal-preset").forEach(t=>t.classList.toggle("selected",t===b))});
  submitBusy($("#goal-form"),async()=>{applySession(await readerAPI("goal",{goal:Number($("#goal-number").value),year:Number($("#goal-year").value)}));location.href=onboard?"./":url("library")});
