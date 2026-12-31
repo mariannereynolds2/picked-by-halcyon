@@ -11,6 +11,7 @@ sql.exec(readFileSync(new URL("../reader-social-profile-schema.sql",import.meta.
 sql.exec(readFileSync(new URL("../reader-connections-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-club-and-inquiry-schema.sql",import.meta.url),"utf8"));
 sql.exec(readFileSync(new URL("../reader-book-blast-catalog.sql",import.meta.url),"utf8"));
+sql.exec(readFileSync(new URL("../reader-activity-schema.sql",import.meta.url),"utf8"));
 const prepare=(query,args=[])=>{
  const st=sql.prepare(query);
  return {bind:(...v)=>prepare(query,v),first:async()=>st.get(...args)||null,run:async()=>({meta:{changes:Number(st.run(...args).changes)}}),all:async()=>({results:st.all(...args)})};
@@ -149,6 +150,11 @@ assert.equal((await req("community-rate",{id:ids[0],rating:6},c1)).status,400);
 assert.equal((await req("book",{id:ids[0],rating:1,review:"This is a private draft."},c1)).status,200);
 assert.equal(await average(),undefined);
 assert.deepEqual((await body(await req(reviewEndpoint))).reviews,[]);
+assert.deepEqual((await body(await req("reader-activity"))).reviews,[]);
+assert.equal((await req("reader-activity?scope=following")).status,401);
+assert.equal((await req("reader-activity?limit=99")).status,400);
+assert.equal((await req("reader-activity?sort=unknown")).status,400);
+
 assert.equal((await body(await req("community-rate",{id:ids[0],rating:5},c1))).average,5);
 assert.equal(await average(),5);
 assert.equal((await body(await req("community-rate",{id:ids[0],rating:4},c2))).average,4.5);
@@ -176,6 +182,20 @@ assert.equal((await body(await req("review-like",{id:firstId,like:true},c2))).li
 assert.equal((await body(await req("review-like",{id:firstId,like:true},c2))).likes,1);
 assert.equal((await body(await req(reviewEndpoint))).reviews[0].likes,1);
 assert.equal((await body(await req(reviewEndpoint,undefined,c2))).reviews[0].likedByMe,true);
+let publicFeed=await body(await req("reader-activity"));
+assert.equal(publicFeed.reviews.length,1);
+assert.deepEqual(Object.keys(publicFeed.reviews[0]).sort(),["body","bookId","followingByMe","id","likedByMe","likes","mine","rating","updatedAt","username"]);
+assert.equal(publicFeed.reviews[0].bookId,ids[0]);
+assert.equal(publicFeed.reviews[0].username,"synthetic_one");
+assert.equal(publicFeed.reviews[0].likes,1);
+assert.equal(publicFeed.reviews[0].likedByMe,false);
+assert(!JSON.stringify(publicFeed).includes("example.invalid"));
+assert(!JSON.stringify(publicFeed).includes("synthetic-1"));
+assert(!JSON.stringify(publicFeed).includes("private draft"));
+assert.equal((await body(await req("reader-activity",undefined,c2))).reviews[0].likedByMe,true);
+assert.equal((await body(await req("reader-activity",undefined,c1))).reviews[0].mine,true);
+assert.deepEqual((await body(await req("reader-activity?scope=following",undefined,c2))).reviews,[]);
+
 assert.equal((await body(await req("review-like",{id:firstId,like:false},c2))).likes,0);
 assert.equal((await req("profile-details",profileData,c1)).status,200);
 const minimal=await body(await req("public-profile?username=synthetic_one"));
@@ -183,8 +203,18 @@ assert.equal(minimal.reader.username,"synthetic_one");assert.equal(minimal.reade
 assert.equal(minimal.reader.reviews.length,1);
 assert.equal((await body(await req("reader-follow",{username:"synthetic_one",follow:true},c2))).followers,1);
 assert.equal((await body(await req(reviewEndpoint))).reviews[0].profilePublic,false);
+const followingFeed=await body(await req("reader-activity?scope=following",undefined,c2));
+assert.equal(followingFeed.reviews.length,1);
+assert.equal(followingFeed.reviews[0].username,"synthetic_one");
+assert.equal(followingFeed.reviews[0].followingByMe,true);
+assert.equal((await body(await req("reader-activity"))).reviews[0].followingByMe,false);
+
 sql.prepare("DELETE FROM reader_review_attribution WHERE review_id=?").run(firstId);
 assert.equal((await body(await req(reviewEndpoint))).reviews[0].username,null);
+assert.equal((await body(await req("reader-activity",undefined,c2))).reviews[0].username,null);
+assert.equal((await body(await req("reader-activity",undefined,c2))).reviews[0].followingByMe,false);
+assert.deepEqual((await body(await req("reader-activity?scope=following",undefined,c2))).reviews,[]);
+
 assert.equal((await req("public-profile?username=synthetic_one")).status,404);
 assert.equal((await body(await req("public-profile?username=synthetic_one",undefined,c2))).reader.followingByMe,true);
 assert(!JSON.stringify(guestReviews).includes("synthetic-one@example.invalid"));
@@ -195,6 +225,14 @@ await req("community-review",{id:ids[0],publish:true,review:"An edited public re
 guestReviews=await body(await req(reviewEndpoint));assert.equal(guestReviews.reviews.length,1);assert.equal(guestReviews.reviews[0].body,"An edited public review.");assert.equal(guestReviews.reviews[0].username,"synthetic_one");
 assert.equal((await req("community-review",{id:ids[0],publish:true,review:"A second reader's review."},c2)).status,200);
 assert.equal((await body(await req(reviewEndpoint))).reviews.length,2);
+assert.equal((await req("review-like",{id:firstId,like:true},c2)).status,200);
+const pageOne=await body(await req("reader-activity?sort=liked&limit=1"));
+assert.equal(pageOne.reviews[0].id,firstId);
+assert.equal(pageOne.hasMore,true);
+const pageTwo=await body(await req("reader-activity?sort=liked&limit=1&page=1"));
+assert.equal(pageTwo.reviews[0].username,"synthetic_two");
+assert.equal(pageTwo.hasMore,false);
+
 assert.deepEqual((await body(await req("community-reviews?book="+encodeURIComponent(ids[1])))).reviews,[]);
 assert.equal((await req("community-review",{id:ids[0],publish:false},c1)).status,200);
 assert.equal((await body(await req(reviewEndpoint))).reviews.length,1);
@@ -202,6 +240,10 @@ assert.equal((await body(await req("session",undefined,c1))).state.reviews[ids[0
 const hiddenId=(await body(await req(reviewEndpoint))).reviews[0].id;
 sql.prepare("UPDATE reader_public_reviews SET hidden=1 WHERE id=?").run(hiddenId);
 assert.equal((await body(await req(reviewEndpoint))).reviews.length,0);
+assert.deepEqual((await body(await req("reader-activity"))).reviews,[]);
+assert.deepEqual((await body(await req("reader-activity?scope=following",undefined,c2))).reviews,[]);
+console.log("Reader activity tests passed: guest feed, login-only following, actual likes and sort/pagination, private drafts, anonymous review attribution, moderation and unpublish.");
+
 assert.equal((await req("community-review",{id:ids[0],publish:true,review:"Try to republish"},c2)).status,403);
 assert.equal((await req("community-rate",{id:ids[0],rating:null},c2)).status,200);
 assert.equal(await average(),5);

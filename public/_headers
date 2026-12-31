@@ -25,3 +25,5 @@
   Cache-Control: public, max-age=0, must-revalidate
 /redesign/reader-onboarding.js
   Cache-Control: public, max-age=0, must-revalidate
+/redesign/reader-community.js
+  Cache-Control: public, max-age=0, must-revalidate

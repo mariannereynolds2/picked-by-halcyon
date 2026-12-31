@@ -57,7 +57,7 @@ def extract(path,kind,slug):
     body=(main.text or "")+"".join(etree.tostring(ch,encoding="unicode",method="html") for ch in main)
     title=d.xpath("string(//title)").split(" | Picked by Halcyon")[0].strip()
     if kind=="info" and slug=="privacy":
-        body=body.replace("<h2>What we do not do</h2>","<p>Public book clubs display their name, description, selected book, meeting date and member total; they do not publicly list member identities. Membership inquiries and Book Blast registration details are used to respond to your request. The preview keeps these requests and author-newsletter subscriptions separate from the live website.</p><h2>What we do not do</h2>")
+        body=body.replace("<h2>What we do not do</h2>","<p>Public book clubs display their name, description, selected book, meeting date and member total; they do not publicly list member identities. Membership inquiries and Book Blast registration details are used to respond to your request. The preview keeps these requests and author-newsletter subscriptions separate from the live website.</p><p>Reviews you choose to publish can appear on individual book pages, the homepage and the Reader Community feed. Older anonymous reviews remain anonymous. The Following feed displays only attributed public reviews from readers you follow; private reading lists, drafts, goals and profile details are not included.</p><h2>What we do not do</h2>")
     payload={"title":title,"kind":kind,"slug":slug,"className":main.get("class",""),"html":body}
     (OUT/(kind+"-"+slug+".json")).write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     return {"slug":slug,"kind":kind,"title":title}

@@ -100,6 +100,17 @@ async function communityReviews(db,id,page=0,viewer=null){
  const {results}=await db.prepare("SELECT r.id,r.body,r.updated_at,v.rating,CASE WHEN x.review_id IS NOT NULL THEN p.username END AS username,CASE WHEN x.review_id IS NOT NULL AND d.public_profile=1 THEN 1 ELSE 0 END AS profile_public,(SELECT COUNT(*) FROM reader_review_likes l WHERE l.review_id=r.id) AS likes,EXISTS(SELECT 1 FROM reader_review_likes l WHERE l.review_id=r.id AND l.reader_id=?) AS liked,r.reader_id=? AS mine FROM reader_public_reviews r LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id LEFT JOIN reader_review_attribution x ON x.review_id=r.id LEFT JOIN reader_profiles p ON p.reader_id=r.reader_id LEFT JOIN reader_profile_details d ON d.reader_id=r.reader_id WHERE r.book_id=? AND r.hidden=0 ORDER BY r.updated_at DESC,r.id DESC LIMIT ? OFFSET ?").bind(viewer,viewer,id,REVIEW_PAGE_SIZE+1,page*REVIEW_PAGE_SIZE).all();
  return {reviews:results.slice(0,REVIEW_PAGE_SIZE).map(r=>({id:r.id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating),username:r.username||null,profilePublic:!!r.profile_public,likes:Number(r.likes),likedByMe:!!r.liked,mine:!!r.mine})),hasMore:results.length>REVIEW_PAGE_SIZE};
 }
+// Site-wide feed uses only visible, explicitly public reviews. Older anonymous
+// reviews remain anonymous even to followers; relationship and private profile
+// fields are never returned. Only the authenticated reader's own follow status
+// is included, not other readers' identities or private shelves.
+async function readerActivity(db,viewer,scope,sort,page,limit){
+ const following=scope==="following"?" AND x.review_id IS NOT NULL AND EXISTS(SELECT 1 FROM reader_connections c WHERE c.follower_id=? AND c.followed_id=r.reader_id)":"";
+ const order=sort==="liked"?"likes DESC,r.updated_at DESC,r.id DESC":"r.updated_at DESC,r.id DESC";
+ const args=[viewer,viewer,viewer,...(scope==="following"?[viewer]:[]),limit+1,page*limit];
+ const {results}=await db.prepare("SELECT r.id,r.book_id,r.body,r.updated_at,v.rating,CASE WHEN x.review_id IS NOT NULL THEN p.username END AS username,(SELECT COUNT(*) FROM reader_review_likes l WHERE l.review_id=r.id) AS likes,EXISTS(SELECT 1 FROM reader_review_likes l WHERE l.review_id=r.id AND l.reader_id=?) AS liked,r.reader_id=? AS mine,CASE WHEN x.review_id IS NOT NULL THEN EXISTS(SELECT 1 FROM reader_connections c WHERE c.follower_id=? AND c.followed_id=r.reader_id) ELSE 0 END AS following_by_me FROM reader_public_reviews r LEFT JOIN reader_public_ratings v ON v.reader_id=r.reader_id AND v.book_id=r.book_id LEFT JOIN reader_review_attribution x ON x.review_id=r.id LEFT JOIN reader_profiles p ON p.reader_id=r.reader_id WHERE r.hidden=0"+following+" ORDER BY "+order+" LIMIT ? OFFSET ?").bind(...args).all();
+ return {reviews:results.slice(0,limit).map(r=>({id:r.id,bookId:r.book_id,body:r.body,updatedAt:r.updated_at,rating:r.rating==null?null:Number(r.rating),username:r.username||null,likes:Number(r.likes),likedByMe:!!r.liked,mine:!!r.mine,followingByMe:!!r.following_by_me})),hasMore:results.length>limit};
+}
 async function validCommunityBook(db,id){return typeof id==="string"&&id.length>0&&id.length<=100&&!!await db.prepare("SELECT id FROM reader_catalog_books WHERE id=?").bind(id).first()}
 
 
@@ -173,6 +184,13 @@ export async function onRequest({request:req,env,params}){
    }
    if(action==="community"&&req.method==="GET"){
      return json({ok:true,averages:await communityAverages(db)});
+   }
+   if(action==="reader-activity"&&req.method==="GET"){
+     const params=new URL(req.url).searchParams,scope=params.get("scope")||"all",sort=params.get("sort")||"latest",page=Number(params.get("page")||0),limit=Number(params.get("limit")||15);
+     if(!["all","following"].includes(scope)||!["latest","liked"].includes(sort)||!Number.isInteger(page)||page<0||page>10000||!Number.isInteger(limit)||limit<1||limit>20)return err("Invalid activity feed request.");
+     const a=await auth(req,db);
+     if(scope==="following"&&!a)return err("Please sign in to view activity from your followed readers.",401);
+     return json({ok:true,...await readerActivity(db,a?.id||null,scope,sort,page,limit)});
    }
    if(action==="community-reviews"&&req.method==="GET"){
      const params=new URL(req.url).searchParams,id=params.get("book"),page=Number(params.get("page")||0);
