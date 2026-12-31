@@ -176,18 +176,44 @@ function homeEditorialPool(books=data.books){
  const qualifying=b=>b.image&&b.editorial&&b.description&&!b.blastSlug;
  return homeUnique([...preferred.map(id=>books.find(b=>b.id===id)).filter(b=>b&&qualifying(b)),...books.filter(qualifying)]);
 }
-function homeWeeklyBook(pool,now=Date.now()){
- // Stable rotation each Monday UTC, drawn from books with an existing editorial feature.
- const week=Math.floor((now+3*86400000)/604800000);
- const rotation=pool.slice(0,Math.min(pool.length,10));
- return rotation.length?rotation[((week%rotation.length)+rotation.length)%rotation.length]:null;
+// A genre-specific editorial rotation. The first week includes the author's requested
+// spotlight books; sponsorship is shown separately on any paid placement.
+const homeWeeklyRotation={
+ "Romance":["blast-christmas-key","legacy-008","legacy-098","legacy-096"],
+ "Fantasy":["blast-immortals-lie","legacy-006","legacy-020","legacy-129"],
+ "Mystery & Thriller":["a6034210-8a8a-4da6-bf61-6dfe988e2b71","blast-story-bad","seed-generals-wife-suzanne","legacy-079"],
+ "Historical Fiction":["legacy-128","blast-solomon-accountant","legacy-099","legacy-124"],
+ "Literary Fiction":["legacy-016","legacy-125","legacy-119","legacy-115"],
+ "Horror & Science Fiction":["blast-geecee","legacy-010","legacy-009","oct2026-stellar-smoke"],
+ "Young Adult":["oct2026-falling-like-snow","legacy-129","legacy-109"],
+ "Nonfiction":["legacy-018","seed-meditation-laurent","legacy-004","legacy-130"],
+ "Memoir & Biography":["seed-avalanche-dorota","legacy-005","legacy-130","legacy-014"],
+ "Faith & Spirituality":["legacy-001","legacy-013","legacy-011","legacy-014"]
+};
+function homeWeeklyBooks(books=data.books,now=Date.now()){
+ const week=Math.max(0,Math.floor((now-Date.UTC(2026,11,28))/604800000));
+ const used=new Set(),seen=new Set(),chosen=[];
+ for(const genre of F.concat(N)){
+  const available=b=>b&&b.image&&b.description&&b.genres.includes(genre)&&!used.has(b.id)&&!seen.has(b.title.toLowerCase()+"|"+b.author.toLowerCase());
+  const shortlist=(homeWeeklyRotation[genre]||[]).map(id=>books.find(b=>b.id===id)).filter(b=>b&&b.genres.includes(genre)&&b.image&&b.description);
+  const start=shortlist.length?week%shortlist.length:0;
+  const ordered=[...shortlist.slice(start),...shortlist.slice(0,start),...books.filter(available)];
+  const book=ordered.find(available);
+  if(book){chosen.push({genre,book});used.add(book.id);seen.add(book.title.toLowerCase()+"|"+book.author.toLowerCase())}
+ }
+ return chosen;
+}
+function homeWeeklyCard({genre,book:b}){
+ return '<article class="mini home-weekly-card" data-weekly-genre="'+esc(genre)+'"><a class="mini-cover" href="'+bookURL(b)+'" aria-label="'+esc(b.title)+'">'+cover(b)+'</a><div class="mini-info"><a href="'+bookURL(b)+'"><h3>'+esc(b.title)+'</h3></a><p>'+esc(b.author)+'</p><strong>'+esc(genre)+'</strong>'+ratingStars(b,"mini-stars")+(b.blastSlug?'<span class="home-sponsored">Sponsored Book Blast</span>':"")+'</div></article>';
 }
 function homeEditorialCard(b){
- return '<article class="home-editorial-book"><a href="'+bookURL(b)+'"><span class="home-editorial-cover">'+cover(b)+'</span><h3>'+esc(b.title)+'</h3><span class="author">'+esc(b.author)+'</span></a></article>';
+ return '<article class="home-editorial-book"><a href="'+bookURL(b)+'"><span class="book-cover home-editorial-cover">'+cover(b)+'</span><h3>'+esc(b.title)+'</h3><span class="author">'+esc(b.author)+'</span></a></article>';
 }
 function homeOpening(pool){
- const featured=homeWeeklyBook(pool),picks=pool.filter(b=>b.id!==featured?.id).slice(0,5);
- return '<section class="home-opening" aria-label="Discover books">'+(featured?'<article class="home-spotlight"><h1>Book of the Week</h1><div class="home-spotlight-main"><a class="home-spotlight-cover" href="'+bookURL(featured)+'" aria-label="'+esc(featured.title)+'">'+cover(featured)+'</a><div class="home-spotlight-info"><p class="home-spotlight-genre">'+esc(featured.genres[0]||"Fiction")+'</p><h2><a href="'+bookURL(featured)+'">'+esc(featured.title)+'</a></h2><p class="home-spotlight-author">By '+esc(featured.author)+'</p><p class="home-spotlight-hook">'+esc(featured.hook||featured.description)+'</p><a class="button" href="'+bookURL(featured)+'">Discover this book</a></div></div></article>':'')+'<div class="home-editorial"><div class="section-head"><h2>Editor’s picks</h2><a href="'+url("hidden")+'">More picks</a></div><div class="home-editorial-grid">'+picks.map(homeEditorialCard).join("")+'</div></div></section>';
+ const weekly=homeWeeklyBooks(),ids=new Set(weekly.map(x=>x.book.id));
+ const picks=pool.filter(b=>!ids.has(b.id)).slice(0,24);
+ return section("Book of the Week",weekly,homeWeeklyCard,{compact:true}).replace('class="section ','class="section home-weekly-shelf ').replace('<h2>Book of the Week</h2>','<h1>Book of the Week</h1>')+
+ section("Editor’s picks",picks,homeEditorialCard).replace('class="section ','class="section home-editorial-shelf ');
 }
 function homeDealOffer(b){
  // A paid membership or unverified, approximate, used-only, or from-price offer is not a confirmed purchase price.
