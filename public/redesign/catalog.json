@@ -20,7 +20,51 @@
       "editorial": "",
       "authorBio": "Steven Harrison is a British crime thriller author and the creator of the Sam Rourke Thriller Series. He began his working life building PCs and spent his career in IT, solving problems and teaching himself whatever the next shift in technology demanded. That habit of following clues and questioning easy answers now shapes his fiction.\n\nHis debut novel, Harbinger: The Prophet’s Game , introduces a military-trained detective whose pursuit of a serial killer exposes the people and institutions that protect Chicago’s powerful. Steven publishes independently through his imprint, Steven Harrison Creative.",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "estimated": true,
+        "sourceCurrency": "NGN",
+        "sourceAmountMinor": 1601380,
+        "exchangeRate": 1390.9,
+        "exchangeRateDate": "2026-12-31",
+        "exchangeRateSource": "https://www.vanguardngr.com/2026/12/dollar-to-naira-exchange-rate-today-december-31-2026/",
+        "amountCents": 1151
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 381,
+        "publicationDate": "2026-08-28",
+        "series": "A Sam Rourke Thriller",
+        "seriesPosition": "Book 1 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "estimated": true,
+          "sourceCurrency": "NGN",
+          "sourceAmountMinor": 2848284,
+          "exchangeRate": 1390.9,
+          "exchangeRateDate": "2026-12-31",
+          "exchangeRateSource": "https://www.vanguardngr.com/2026/12/dollar-to-naira-exchange-rate-today-december-31-2026/",
+          "amountCents": 2048
+        }
+      ]
     },
     {
       "id": "seed-generals-wife-suzanne",
@@ -42,7 +86,37 @@
       "editorial": "",
       "authorBio": "Suzanne Dana is both a general’s daughter and a general’s wife. She graduated from San Diego State University with a degree in journalism and a secondary education credential in English. As a general’s wife, she moved nineteen times and supported her husband through eight deployments, including those to Iraq and Afghanistan. She formerly sat on the Marine Corps Scholarship Foundation board as an Adjunct Director. She enjoys photography, travel, water sports, and volunteering at a local women’s shelter. She resides in Arizona with her husband. The General’s Wife is her debut novel.",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1599
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 352,
+        "publicationDate": "2025-10-28"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 499
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "seed-avalanche-dorota",
@@ -64,7 +138,26 @@
       "editorial": "",
       "authorBio": "Dorota Chioma is a Polish-born British-based visual artist, author and mental health advocate living with bipolar disorder. Her work explores the relationship between creativity, identity, emotional extremes and resilience. Through painting, memoir and reflective essays, she transforms lived experience into accessible conversations about mental health. Her books combine artistic expression with honest personal narratives, challenging stigma without romanticising illness or recovery. Alongside her creative practice, she works full-time. She believes that art is not merely a form of expression, but a means of survival, connection and rediscovery.",
       "goodreads": "https://www.goodreads.com/book/show/245588043-between-the-avalanche-and-the-ashes",
-      "bestselling": false
+      "bestselling": false,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "estimated": true,
+        "sourceCurrency": "NGN",
+        "sourceAmountMinor": 3382671,
+        "exchangeRate": 1390.9,
+        "exchangeRateDate": "2026-12-31",
+        "exchangeRateSource": "https://www.vanguardngr.com/2026/12/dollar-to-naira-exchange-rate-today-december-31-2026/",
+        "amountCents": 2432
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 112,
+        "publicationDate": "2025-12-20"
+      }
     },
     {
       "id": "seed-meditation-laurent",
@@ -86,7 +179,39 @@
       "editorial": "",
       "authorBio": "Laurent Grenier is a philosopher born in France in 1957 to French Canadian parents and raised in Canada. In 1974, as he had grown into an athletic teenager, he suffered a physically disabling neck injury in a diving accident that shattered his dreams of an athletic career. Thereafter, Laurent Grenier dedicated himself to decades of meditation and study, in an effort to develop an art of living and a vision of things that make the world understandable and habitable.",
       "goodreads": "",
-      "bestselling": false
+      "bestselling": false,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1400
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 168,
+        "publicationDate": "2025-10-03",
+        "publisher": "Independently published"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 199
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 950
+        }
+      ]
     },
     {
       "id": "legacy-001",
@@ -102,7 +227,7 @@
       "photo": "/images/featured-authors/chautona-havig.jpg",
       "tag": "Christian Family Fiction",
       "hook": "At twenty-two, Aggie becomes guardian to eight children. Love now asks for skills she has never had to learn.",
-      "description": "At twenty-two, Aggie becomes guardian to eight children. Love now asks for skills she has never had to learn.",
+      "description": "At twenty-two, recent college graduate Aggie Milliken finds herself responsible for eight children, including two sets of twins. Suddenly, she has to learn how to manage a household, juggle competing demands and build a family while contending with an interfering relative.\n\nWith warmth, faith and humour, Chautona Havig follows Aggie's determination to care for the nieces and nephews she loves, even when everyday disasters threaten to overwhelm her. The first book in Aggie's Inheritance is a Christian family story about unexpected responsibility, friendship and growing into a new life.",
       "featured_date": "2026-10-09",
       "status": "archive",
       "sort_index": 0,
@@ -110,7 +235,38 @@
       "authorBio": "Chautona Havig writes Christian fiction from California's Mojave Desert. Her catalogue includes the interconnected Rockland stories, family fiction, mysteries and historical romance. On her website she describes encouragement in faith as a central purpose of her writing. Aggie's Inheritance is one of her suggested starting points for readers new to her work.",
       "goodreads": "https://www.goodreads.com/book/show/8133047-ready-or-not",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 399
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 406,
+        "series": "Aggie's Inheritance",
+        "seriesPosition": "Book 1 of 4"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1499
+        }
+      ]
     },
     {
       "id": "legacy-005",
@@ -126,7 +282,7 @@
       "photo": "",
       "tag": "",
       "hook": "A memoir about reclaiming a voice, and learning to distinguish belonging from being possessed.",
-      "description": "A memoir about reclaiming a voice, and learning to distinguish belonging from being possessed.",
+      "description": "Reema Zaman's memoir considers what it means to recover a voice after years of being silenced. Through personal experiences, she examines the expectations imposed on women by families, relationships, society and tradition, and the courage required to reclaim one's own identity.\n\nBoth intimate and outward-looking, I Am Yours invites readers to reflect on the difference between belonging and losing oneself. At its heart is a conviction that speaking honestly and listening to one another can create a world where more people feel heard and valued.",
       "featured_date": "2026-10-06",
       "status": "archive",
       "sort_index": 0,
@@ -134,7 +290,38 @@
       "authorBio": "Reema Zaman is an author, screenwriter and book coach, born in Bangladesh and raised in Hawaii and Thailand. Her memoir I Am Yours was published by Amberjack in 2019. Her essays have appeared in publications including Vogue, The Guardian and The Rumpus. She is based in Los Angeles and runs The Memoir Incubator.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 2046
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 300,
+        "publisher": "Amberjack Publishing",
+        "publicationDate": "2019-02-05"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audio CD",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 3447
+        }
+      ]
     },
     {
       "id": "legacy-002",
@@ -149,7 +336,7 @@
       "photo": "/images/featured-authors/britney-king.jpg",
       "tag": "Psychological Thriller",
       "hook": "Gillian's dream job offers a dangerous bargain: how much can an employer ask once saying no no longer feels safe?",
-      "description": "Gillian's dream job offers a dangerous bargain: how much can an employer ask once saying no no longer feels safe?",
+      "description": "Gillian Martin cannot afford to lose her promising job at Shergar Corp. Her employer offers attractive benefits and seems unusually interested in her. When an invitation to dinner arrives on her desk, accepting feels like an opportunity she would be foolish to turn down.\n\nA second invitation, however, carries a far more disturbing request: help conceal a murder. Gillian must decide whether ambition is worth the impossible price of joining her boss's world, and whether refusal might place her in even greater danger. Britney King explores the frightening relationship between power, ambition and consent in this psychological thriller.",
       "featured_date": "2026-10-09",
       "status": "archive",
       "sort_index": 1,
@@ -157,7 +344,39 @@
       "authorBio": "Britney King is a Texas-based author who has published psychological thrillers since 2013. Her catalogue includes the Water, New Hope, Killer and After Hours series as well as standalone books. Her fiction frequently explores obsession, control and morally complicated choices behind apparently comfortable lives.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Hardcover",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 2699
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 266,
+        "publicationDate": "2022-01-18",
+        "series": "The After Hours Series",
+        "seriesPosition": "Book 1 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1699
+        }
+      ]
     },
     {
       "id": "legacy-006",
@@ -173,7 +392,7 @@
       "photo": "",
       "tag": "",
       "hook": "A woman whose magic makes her valuable to the crown must decide what loyalty costs when power claims her life.",
-      "description": "A woman whose magic makes her valuable to the crown must decide what loyalty costs when power claims her life.",
+      "description": "Lyra Bien has spent her life trying to keep her unusual magic hidden from the king of Stonegate. When the prince's taciturn guard, Roark Ashwood, discovers her abilities, Lyra is forced to reveal her secret to save a friend. The crown claims her as its next melder, a position that carries both immense influence and terrible danger.\n\nDetermined to free herself and those she loves, Lyra seeks answers from the very man who brought her into captivity. An uneasy alliance develops into a deeper attraction, and a disturbing revelation forces them to reconsider where their loyalties lie. LJ Andrews brings together dangerous magic, political intrigue and romantic tension in the opening of this fantasy series.",
       "featured_date": "2026-10-06",
       "status": "archive",
       "sort_index": 1,
@@ -181,7 +400,39 @@
       "authorBio": "LJ Andrews is a bestselling fantasy-romance author based in Utah. Her work draws on Nordic and Viking-inspired settings, and her catalog includes The Broken Kingdoms, The Ever Seas and the Broken Souls and Bones duology. Her official site hosts reading-order information, reader events and read-along material. Her published headshot is used here without alteration.",
       "goodreads": "",
       "bestselling": true,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1471
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 480,
+        "publisher": "Ace",
+        "series": "Broken Souls and Bones",
+        "seriesPosition": "Book 1 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1421
+        }
+      ]
     },
     {
       "id": "legacy-003",
@@ -197,7 +448,7 @@
       "photo": "/images/featured-authors/rachel-rener.jpg",
       "tag": "Adult Romantic Fantasy",
       "hook": "A pharmacist who draws magic from minerals must reconsider the rival she thought she understood.",
-      "description": "A pharmacist who draws magic from minerals must reconsider the rival she thought she understood.",
+      "description": "Delaney Stone is a pharmacist with a remarkable secret: minerals give her access to magic, which she quietly uses in the remedies she creates. Her longstanding rivalry with rock-shop owner Heath Spencer becomes complicated when a journey to an ancient copper mine in China offers her a chance to learn more about her abilities.\n\nAs adventure forces the rivals into each other's company, Delaney begins to question assumptions about her own life and about Heath. Rachel Rener's cozy romantic fantasy combines mineral-based magic, neurodivergent representation, mystery, playful humour and a slowly changing relationship.",
       "featured_date": "2026-10-09",
       "status": "archive",
       "sort_index": 2,
@@ -205,7 +456,36 @@
       "authorBio": "Rachel Rener writes romantic fantasy through Lightning Conjurer Books. Her series include Gilded Blood, The Lightning Conjurer, The Bone Whisperer and Amethysts & Alchemy. Her author website describes her interest in flawed heroines, unusual magic systems and romance, and hosts her Rachel's Renergades reader community.",
       "goodreads": "https://www.goodreads.com/book/show/215012528-amethysts-alchemy",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 399
+      },
+      "bookDetails": {
+        "language": "English",
+        "series": "Amethysts & Alchemy",
+        "seriesPosition": "Book 1 of 3"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "legacy-007",
@@ -220,7 +500,7 @@
       "photo": "",
       "tag": "",
       "hook": "A marriage-saving agreement creates rules for dating other people, and leaves the most important truths unspoken.",
-      "description": "A marriage-saving agreement creates rules for dating other people, and leaves the most important truths unspoken.",
+      "description": "Ainsley Greenburg is determined to save her marriage to Peter, even if that means trying an unconventional solution. The couple agree that each may date another person once a week, provided they never discuss the encounters with each other.\n\nWhat begins as an attempt to repair their relationship soon becomes a dangerous collection of secrets and broken promises. As the agreement spirals out of control, the trust that once held them together becomes increasingly fragile. Kiersten Modglin's domestic psychological thriller examines the consequences of deception when two people who know each other intimately become uncertain about what either is capable of doing.",
       "featured_date": "2026-10-06",
       "status": "archive",
       "sort_index": 2,
@@ -228,7 +508,37 @@
       "authorBio": "Kiersten Modglin writes psychological and domestic suspense. Her catalog includes The Arrangement trilogy and standalone thrillers such as Hemlock and The Missing. Her official website offers a book-club resource library and the KMod Squad reader community. We selected The Arrangement for its unusually clear discussion premise and the resources available to groups reading it.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 699
+      },
+      "bookDetails": {
+        "language": "English",
+        "series": "Arrangement Novels",
+        "seriesPosition": "Book 1 of 3"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2299
+        }
+      ]
     },
     {
       "id": "oct2026-falling-like-snow",
@@ -244,7 +554,7 @@
       "photo": "/images/featured-authors/misty-wilson.jpg",
       "tag": "YA HOLIDAY ROMANCE",
       "hook": "A winter festival brings Sloane closer to a new crush—and makes her look twice at the best friend who has always been there.",
-      "description": "A winter festival brings Sloane closer to a new crush—and makes her look twice at the best friend who has always been there.",
+      "description": "After a successful autumn celebration, Sloane Sullivan is looking forward to a quiet break in Bramble Falls with her best friend, Asher. Instead, her town announces its first winter festival, and Sloane finds herself caught up in another whirlwind of preparations.\n\nAn unexpected flirtation with charming hockey player Micah makes the holidays more complicated, particularly as Sloane starts viewing her longtime best friend in a different light. Amid winter festivities and the company of friends and family, she must figure out what she truly wants. Misty Wilson delivers a festive small-town romance about friendship, first love and the uncertainty of following your heart.",
       "featured_date": "2026-10-17",
       "status": "archive",
       "sort_index": 2,
@@ -252,7 +562,39 @@
       "authorBio": "Misty Wilson is the New York Times bestselling author of the Bramble Falls series and Play Like a Girl, her award-winning middle-grade graphic memoir. A teacher and registered nurse, she also enjoys reading and romantic comedies. Wilson lives in Northeast Ohio with her family. Falling Like Snow reflects her interest in heartfelt young-adult stories where friendship, seasonal atmosphere and hard decisions meet.",
       "goodreads": "",
       "bestselling": true,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 974
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 352,
+        "publisher": "Margaret K. McElderry Books",
+        "series": "Bramble Falls"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1956
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audio CD",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 4499
+        }
+      ]
     },
     {
       "id": "legacy-004",
@@ -268,7 +610,7 @@
       "photo": "/images/featured-authors/beth-haslam.jpg",
       "tag": "Humorous Travel Memoir",
       "hook": "A search for a French estate puts a retirement dream, a marriage and two travelling dogs on the same itinerary.",
-      "description": "A search for a French estate puts a retirement dream, a marriage and two travelling dogs on the same itinerary.",
+      "description": "Beth Haslam and her husband Jack set out to find their ideal country estate in France, accompanied by their two dogs. What sounds like a straightforward property search quickly becomes an unpredictable road adventure through the French countryside.\n\nFrom hazardous mishaps to encounters with eccentric aristocrats, the couple explores historic properties while discovering that finding a new home abroad is anything but simple. This humorous travel memoir, the first in the Fat Dogs series, captures the frustrations, discoveries and comic moments of pursuing a long-held dream.",
       "featured_date": "2026-10-09",
       "status": "archive",
       "sort_index": 3,
@@ -276,7 +618,39 @@
       "authorBio": "Beth Haslam grew up on an estate in Wales and later ran a human-resources consultancy. Her move toward a second home in France with her husband Jack became the basis of the Fat Dogs memoirs. Her catalogue also includes Fat Dogs and Welsh Estates and animal-focused writing drawn from her life in rural France.",
       "goodreads": "https://www.goodreads.com/book/show/23528359-fat-dogs-and-french-estates---part-1",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 299
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 236,
+        "series": "Fat Dogs",
+        "seriesPosition": "Book 1 of 6"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Hardcover",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 2299
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1138
+        }
+      ]
     },
     {
       "id": "legacy-008",
@@ -291,7 +665,7 @@
       "photo": "",
       "tag": "",
       "hook": "A paid fake relationship puts two very different ideas of a good life under the same roof.",
-      "description": "A paid fake relationship puts two very different ideas of a good life under the same roof.",
+      "description": "Free-spirited Star Shine Meadows earns her living through a collection of unusual jobs and wants as few commitments as possible. A chance encounter with reserved veterinarian Rafe Whitman leads to a surprising proposal: he will pay her to pretend to be his girlfriend at family gatherings so he can escape his relatives' matchmaking efforts.\n\nTheir arrangement seems ideal for two people with very different priorities. But as their attraction intensifies, Star's desire for independence clashes with Rafe's preference for stability, and a relationship that was never supposed to be real begins to challenge them both. Samantha Young's contemporary romantic comedy explores the chemistry between opposites and the complications of letting someone in.",
       "featured_date": "2026-10-06",
       "status": "archive",
       "sort_index": 3,
@@ -299,7 +673,38 @@
       "authorBio": "Samantha Young is a Scottish author of contemporary romance and romantic suspense, with a catalog that includes On Dublin Street, Hart's Boardwalk, the Adair Family and the Highlands series. She also writes paranormal and fantasy romance as S. Young. Her official biography lists more than 65 books and publication in 31 countries. The Love Plot offers a standalone introduction to her contemporary work.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature"
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1110
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 352,
+        "publisher": "Penguin Publishing Group",
+        "publicationDate": "2023-08-29"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 699
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "oct2026-please-enjoy-your-stay",
@@ -552,7 +957,7 @@
       "photo": "/edward-krauss.webp",
       "tag": "Contemporary Fiction",
       "hook": "A marriage ends. Parenthood, work and the need to trust someone again carry on.",
-      "description": "A marriage ends. Parenthood, work and the need to trust someone again carry on.",
+      "description": "After thirteen years of marriage, Carole discovers that the life she has counted on is coming apart. With a daughter to care for and a future she never imagined facing alone, she must navigate the quiet, everyday realities of betrayal and divorce.\n\nThe support of her sister and the small tasks of ordinary life become part of the long process of rebuilding. Edward M. Krauss explores the complicated persistence of love after loss, the comfort of friendship, and the tentative possibility of letting someone new into a life that has been profoundly changed.",
       "featured_date": "2026-12-23",
       "status": "archive",
       "sort_index": 11,
@@ -560,10 +965,33 @@
       "authorBio": "Edward M. Krauss is an Ohio novelist whose books include Tale of Two Ends, Solomon the Accountant, A Story of Bad and GeeCee. His author biography also describes his work as a mediator in the legal system. He welcomes invitations to speak with reading groups.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature",
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
       "blastSlug": "tale-two-ends",
       "blastDate": "2026-12-23",
-      "blastOrder": 6
+      "blastOrder": 6,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 499
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 209,
+        "publicationDate": "2025-01-22"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1699
+        }
+      ]
     },
     {
       "id": "legacy-017",
@@ -601,7 +1029,7 @@
       "photo": "/jim-walker.webp",
       "tag": "Travel",
       "hook": "The kind of safari guide that answers the questions you only realize you have once the trip starts feeling real.",
-      "description": "The kind of safari guide that answers the questions you only realize you have once the trip starts feeling real.",
+      "description": "Drawing on five decades of photography and expeditions across four continents, Jim Walker shares what he learned during his January 2025 safari in Kenya. His firsthand experiences help readers prepare for their own trip, from packing wisely to understanding what to expect after arriving.\n\nCombining practical advice, travel memoir and wildlife photography, the guide introduces the remarkable animals, birds and landscapes of East Africa. It is written for first-time safari visitors, nature enthusiasts and photographers who want to experience Kenya with greater confidence and curiosity.",
       "featured_date": "2026-12-23",
       "status": "archive",
       "sort_index": 13,
@@ -609,10 +1037,33 @@
       "authorBio": "Based in Maine, Jim Walker is an award-winning photographer with more than 50 years of travel photography experience. He has spent over four decades photographing birds and other wildlife.",
       "goodreads": "",
       "bestselling": false,
-      "descriptionSource": "Existing Picked by Halcyon editorial feature",
+      "descriptionSource": "Synopsis based on the supplied Amazon listing.",
       "blastSlug": "jim-walker",
       "blastDate": "2026-12-23",
-      "blastOrder": 1
+      "blastOrder": 1,
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Paperback",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 2976
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 130,
+        "publicationDate": "2025-08-18"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Kindle",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 599
+        }
+      ]
     },
     {
       "id": "legacy-019",
@@ -4695,7 +5146,36 @@
       "blastOrder": 0,
       "featured_date": "2026-12-23",
       "authorBio": "Jade Christy writes vampire romantasy, bringing supernatural intrigue into modern romantic settings. The Immortal’s Lie opens her four-book series, inviting readers into a world where desire, secrets and the extraordinary collide.",
-      "photo": "/images/featured-authors/jade-christy.jpg"
+      "photo": "/images/featured-authors/jade-christy.jpg",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 99
+      },
+      "bookDetails": {
+        "language": "English",
+        "series": "The Immortal’s Lie",
+        "seriesPosition": "Book 1 of 4"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Audiobook",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        },
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "check",
+          "observedOn": "2026-12-31"
+        }
+      ]
     },
     {
       "id": "blast-christmas-key",
@@ -4721,7 +5201,31 @@
       "blastOrder": 2,
       "featured_date": "2026-12-23",
       "authorBio": "Jenna Hendricks writes sweet, wholesome romance with Christian values, including the Big Sky Christmas and Triple J Ranch series.",
-      "photo": ""
+      "photo": "",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 499
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 211,
+        "series": "Sleighbells and Mistletoe",
+        "seriesPosition": "Book 2 of 2"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1599
+        }
+      ]
     },
     {
       "id": "blast-geecee",
@@ -4747,7 +5251,30 @@
       "blastOrder": 3,
       "featured_date": "2026-12-23",
       "authorBio": "Edward M. Krauss lives in Grandview Heights, Ohio, and works as a mediator. His four novels are GeeCee, Solomon the Accountant, A Story of Bad and Tale Of Two Ends, a story of betrayal, divorce and recovery. He is working on his fifth novel.",
-      "photo": "/edward-krauss.webp"
+      "photo": "/edward-krauss.webp",
+      "retailerOffer": {
+        "retailer": "Amazon",
+        "format": "Kindle",
+        "currency": "USD",
+        "kind": "price",
+        "observedOn": "2026-12-31",
+        "amountCents": 1100
+      },
+      "bookDetails": {
+        "language": "English",
+        "pages": 156,
+        "publicationDate": "2025-03-19"
+      },
+      "retailerAlternatives": [
+        {
+          "retailer": "Amazon",
+          "format": "Paperback",
+          "currency": "USD",
+          "kind": "price",
+          "observedOn": "2026-12-31",
+          "amountCents": 1600
+        }
+      ]
     },
     {
       "id": "blast-solomon-accountant",

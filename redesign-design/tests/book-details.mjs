@@ -68,7 +68,7 @@ const expected={
  "legacy-129":["Paperback","price",988,"US$9.88"],
  "legacy-130":["Paperback","price",1088,"US$10.88"]
 };
-assert.equal(catalog.books.filter(b=>b.retailerOffer).length,58);
+assert.equal(catalog.books.filter(b=>b.retailerOffer).length,76);
 for(const [id,[format,kind,amount,text]] of Object.entries(expected)){
  const b=catalog.books.find(b=>b.id===id);assert(b);
  assert(b.description.length>250);assert.equal(b.descriptionSource,"Synopsis based on the supplied Amazon listing.");
@@ -113,10 +113,45 @@ assert(cleaned.includes("Selly"));
 assert(!main.includes("esc(b.descriptionSource)"));
 for(const b of catalog.books){const h=price(b);assert(!h.includes("Listing snapshot ·"));assert(!h.includes("Synopsis based on"));}
 
+const currentBatch={
+ "blast-immortals-lie":["Kindle",99],
+ "legacy-018":["Paperback",2976],
+ "blast-christmas-key":["Kindle",499],
+ "blast-geecee":["Kindle",1100],
+ "legacy-016":["Kindle",499],
+ "a6034210-8a8a-4da6-bf61-6dfe988e2b71":["Paperback",1151,true],
+ "seed-generals-wife-suzanne":["Paperback",1599],
+ "seed-avalanche-dorota":["Paperback",2432,true],
+ "seed-meditation-laurent":["Hardcover",1400],
+ "legacy-001":["Kindle",399],
+ "legacy-005":["Hardcover",2046],
+ "legacy-002":["Hardcover",2699],
+ "legacy-006":["Paperback",1471],
+ "legacy-003":["Kindle",399],
+ "legacy-007":["Kindle",699],
+ "oct2026-falling-like-snow":["Paperback",974],
+ "legacy-004":["Kindle",299],
+ "legacy-008":["Paperback",1110]
+};
+for(const [id,[format,amount,estimated]] of Object.entries(currentBatch)){
+ const b=catalog.books.find(x=>x.id===id);
+ assert(b.description.length>250,id);
+ assert.equal(b.bookDetails.language,"English");
+ assert.deepEqual([b.retailerOffer.format,b.retailerOffer.amountCents,b.retailerOffer.currency],[format,amount,"USD"]);
+ assert.equal(Boolean(b.retailerOffer.estimated),Boolean(estimated));
+ const h=price(b);assert(h.includes((estimated?"Approx. ":"")+"US$"+(amount/100).toFixed(2)));assert(h.includes(format));assert(!h.includes("NGN"));assert(!h.includes("price-date"));
+ if(estimated)assert(h.includes('class="price-from">Approx.'));
+}
+const harbinger=catalog.books.find(b=>b.id==="a6034210-8a8a-4da6-bf61-6dfe988e2b71");
+assert(price(harbinger).includes("Approx. US$20.48"));
+for(const b of catalog.books)for(const offer of [b.retailerOffer,...(b.retailerAlternatives||[])].filter(Boolean))assert.equal(offer.currency,"USD");
+assert.equal(catalog.books.filter(b=>b.description).length,92);
+assert.equal(catalog.books.filter(b=>b.bookDetails).length,73);
+
 const detailTemplate=main.slice(main.indexOf("function detail(){"),main.indexOf("\nfunction ",main.indexOf("function detail(){")+1));
 assert(!detailTemplate.includes("Read the sponsored Book Blast spotlight"));
 assert(!detailTemplate.includes("Read original editorial feature"));
 assert(detailTemplate.includes("Sponsored Book Blast</span>"));
 assert(!main.includes("↗"));
 assert(main.includes('reviewEditor(b)'));
-console.log("Book details tests passed: 58 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");
+console.log("Book details tests passed: 76 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");

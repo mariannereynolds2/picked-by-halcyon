@@ -67,7 +67,7 @@ function selectedOffer(b){
 function offerLabel(o){
  if(o.kind==="unavailable")return "Check availability";
  if(o.kind==="check")return "See retailer price";
- return (o.kind==="from"?"From ":"")+"US$"+(o.amountCents/100).toFixed(2);
+ return (o.estimated===true?"Approx. ":"")+(o.kind==="from"?"From ":"")+"US$"+(o.amountCents/100).toFixed(2);
 }
 function detailIcon(kind){
  const paths={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/>',pages:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/>',series:'<rect x="4" y="5" width="6" height="14" rx="1"/><rect x="12" y="3" width="7" height="16" rx="1"/>',audio:'<path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2M14 17h2"/>',publisher:'<path d="M3 20h18M5 20V7l7-4 7 4v13M9 20v-5h6v5M9 9h.01M15 9h.01"/>'};
@@ -82,7 +82,7 @@ function editionURL(b,offer){
 function retailerPrice(b,offer=selectedOffer(b)){
  if(!offer)return '<div class="purchase-unpriced">See current pricing at the retailer</div>';
  const priced=["price","from"].includes(offer.kind);
- const price=priced?'<div class="edition-price" title="Indicative price. Confirm current price and delivery charges with the retailer." aria-label="'+esc(offerLabel(offer))+'">'+(offer.kind==="from"?'<span class="price-from">From</span>':"")+'<span class="price-currency">US$</span><span class="price-whole">'+Math.floor(offer.amountCents/100)+'</span><sup>'+String(offer.amountCents%100).padStart(2,"0")+'</sup></div>':'<div class="purchase-unpriced">'+esc(offerLabel(offer))+'</div>';
+ const price=priced?'<div class="edition-price" title="Indicative price. Confirm current price and delivery charges with the retailer." aria-label="'+esc(offerLabel(offer))+'">'+(offer.estimated===true?'<span class="price-from">Approx.</span>':"")+(offer.kind==="from"?'<span class="price-from">From</span>':"")+'<span class="price-currency">US$</span><span class="price-whole">'+Math.floor(offer.amountCents/100)+'</span><sup>'+String(offer.amountCents%100).padStart(2,"0")+'</sup></div>':'<div class="purchase-unpriced">'+esc(offerLabel(offer))+'</div>';
  return '<div class="purchase-price">'+price+(offer.condition==="used-very-good"?'<span class="price-condition">Used · Very good</span>':offer.condition==="used-like-new"?'<span class="price-condition">Used · Like new</span>':"")+'</div>';
 }
 function purchasePanel(b){
@@ -241,10 +241,10 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-catalog-batch15";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-catalog-batch18";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-catalog-batch15";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-catalog-batch18";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  header();footer();
  const [d]=await Promise.all([fetch("catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalog unavailable");return r.json()}),loadSession(),initPublicCommunity()]);
