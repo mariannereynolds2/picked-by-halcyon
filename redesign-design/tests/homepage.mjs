@@ -35,7 +35,7 @@ for(const {genre,book} of weekA){
  ctx.weekEntry={genre,book};
  const card=vm.runInContext("homeWeeklyCard(weekEntry)",ctx);
  assert(card.includes(esc(genre)));assert(card.includes(esc(book.title)));
- if(book.blastSlug)assert(card.includes("Sponsored Book Blast"));
+ if(book.blastSlug)assert(card.includes("Sponsored spotlight"));
 }
 const opening=vm.runInContext("homeOpening(homeEditorialPool())",ctx);
 assert(opening.includes("Book of the Week"));assert(opening.includes("Editor’s picks"));
@@ -48,7 +48,9 @@ assert(!opening.includes("hero")&&!opening.includes("photo-banner"));
 assert(catalog.books.some(b=>{ctx.b=b;return vm.runInContext("homeDealOffer(b)",ctx)}));
 for(const b of catalog.books){ctx.b=b;const o=vm.runInContext("homeDealOffer(b)",ctx);if(o){assert(o.amountCents<500&&o.amountCents>0&&o.currency==="USD"&&o.kind==="price"&&!o.estimated&&!o.condition)}}
 vm.runInContext("home()",ctx);
-for(const label of ["Book of the Week","Editor’s picks","Browse by genre","Book deals under $5","Hidden Gems","New releases","Best-selling authors","Picked","Community","Book clubs","Discover new authors","Book Blast","For authors","The reader letter"])assert(mockRoot.innerHTML.includes(label),label);
-assert(!mockRoot.innerHTML.includes("winter-banner"));assert(!mockRoot.innerHTML.includes("plus-banner"));assert(mockRoot.innerHTML.includes("Sponsored Book Blast"));
+for(const label of ["Book of the Week","Editor’s picks","Browse by genre","Book deals under $5","Hidden Gems","New releases","Best-selling authors","Picked","Community","Book clubs","Discover new authors","The First Chapter 2027","For authors","The reader letter"])assert(mockRoot.innerHTML.includes(label),label);
+assert(mockRoot.innerHTML.indexOf("The First Chapter 2027")<mockRoot.innerHTML.indexOf("Book of the Week"));
+assert(mockRoot.innerHTML.includes("Lisa Maxvill")&&mockRoot.innerHTML.includes("author-spotlight.mp4"));
+assert(!mockRoot.innerHTML.includes("winter-banner"));assert(!mockRoot.innerHTML.includes("plus-banner"));assert(mockRoot.innerHTML.includes("Sponsored spotlight"));
 const css=read("public/redesign/redesign.css");assert(css.includes(".home-genre-grid"));assert(css.includes(".reader-home"));
 console.log("Homepage tests passed: book-led opening, 10 illustrated genre links, weekly editorial rotation, validated USD deals, sponsored disclosures, existing reader and author destinations.");

@@ -10,14 +10,15 @@ const funcs=["isHiddenGem","isFeaturedBook","blastFirst","hiddenBooks"].map(n=>"
 const ctx=vm.createContext({data:catalog});
 vm.runInContext(funcs,ctx);
 const hidden=vm.runInContext("hiddenBooks()",ctx),blast=catalog.books.filter(b=>b.blastSlug);
-assert.equal(blast.length,7);
-assert.equal(hidden.slice(0,7).every(b=>b.blastSlug),true);
+assert.equal(blast.length,9);
+assert.deepEqual(blast.filter(b=>b.blastDate==="2027-01-01").map(b=>b.author),["Lisa Maxvill","Lisa Maxvill"]);
+assert.equal(hidden.slice(0,9).every(b=>b.blastSlug),true);
 assert(hidden.length>30);
 assert.equal(new Set(catalog.books.map(b=>b.id)).size,catalog.books.length);
 assert.equal(new Set(catalog.authors.map(a=>a.id)).size,catalog.authors.length);
 assert.equal(blast.find(b=>b.title==="Kenya Safari").id,"legacy-018");
 assert.equal(blast.find(b=>b.title==="Tale of Two Ends").id,"legacy-016");
-const expected=new Map([["jade-christy",["Fantasy","Romance"]],["jim-walker",["Nonfiction"]],["jenna-hendricks",["Romance"]],["edward-krauss",["Horror & Science Fiction"]],["solomon-accountant",["Historical Fiction","Romance"]],["story-bad",["Mystery & Thriller","Romance"]],["tale-two-ends",["Literary Fiction","Romance"]]]);
+const expected=new Map([["lisa-tax-sale-properties",["Nonfiction"]],["lisa-realtor-who-gives-back",["Young Adult"]],["jade-christy",["Fantasy","Romance"]],["jim-walker",["Nonfiction"]],["jenna-hendricks",["Romance"]],["edward-krauss",["Horror & Science Fiction"]],["solomon-accountant",["Historical Fiction","Romance"]],["story-bad",["Mystery & Thriller","Romance"]],["tale-two-ends",["Literary Fiction","Romance"]]]);
 for(const b of blast){
  assert.deepEqual(b.genres,expected.get(b.blastSlug));
  const page=new URL("public/redesign/content/blast-"+b.blastSlug+".json",repo);

@@ -212,7 +212,7 @@ function homeEditorialCard(b){
 function homeOpening(pool){
  const weekly=homeWeeklyBooks(),ids=new Set(weekly.map(x=>x.book.id));
  const picks=pool.filter(b=>!ids.has(b.id)).slice(0,24);
- return section("Book of the Week",weekly,homeWeeklyCard,{compact:true}).replace('class="section ','class="section home-weekly-shelf ').replace('<h2>Book of the Week</h2>','<h1>Book of the Week</h1>')+
+ return section("Book of the Week",weekly,homeWeeklyCard,{compact:true}).replace('class="section ','class="section home-weekly-shelf ')+
  section("Editor’s picks",picks,homeEditorialCard).replace('class="section ','class="section home-editorial-shelf ');
 }
 function homeDealOffer(b){
@@ -230,9 +230,21 @@ function homeDealCard(b){
 function homeDiscoverCard(title,description,link,img,linkText){
  return '<a class="home-discovery-card" href="'+link+'"><img src="'+img+'" alt="" loading="lazy" width="400" height="270"><div><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p><span>'+esc(linkText)+'</span></div></a>';
 }
+// Current campaign is separate from the evergreen sponsored archive.
+const chapterDate="2027-01-01";
+function currentChapterBooks(){return blastFirst(data.books.filter(b=>b.blastSlug&&b.blastDate===chapterDate))}
+function chapterBookTile(b){return '<a class="chapter-book" href="'+blastLink(b.blastSlug)+'"><span class="chapter-cover">'+cover(b)+'</span><span class="chapter-book-copy"><small>'+esc(b.genres[0])+'</small><strong>'+esc(b.title)+'</strong><span>'+esc(b.author)+'</span><b>Read spotlight ›</b></span></a>'}
+function chapterFeatured(homepage=false){
+ const books=currentChapterBooks();if(!books.length)return "";
+ return '<section class="chapter-feature" aria-label="The First Chapter 2027"><div class="chapter-intro"><p class="lisa-eyebrow">January 1 · Sponsored author spotlight</p><'+(homepage?"h1":"h2")+'>The First Chapter 2027</'+(homepage?"h1":"h2")+'><div class="chapter-author"><img src="/redesign/lisa-maxvill/portrait.webp" alt="Lisa Maxvill"><div><span>Featured author</span><a href="'+url("author",{id:"lisa-maxvill"})+'">Lisa Maxvill</a></div></div><a class="chapter-watch" href="'+url("events")+'#lisa-author-video">Watch Lisa’s author spotlight · 2:11 ›</a></div><div class="chapter-books">'+books.map(chapterBookTile).join("")+'</div></section>';
+}
+function lisaVideoFeature(){
+ const books=currentChapterBooks();if(!books.length)return "";
+ return '<section class="section lisa-event" id="lisa-author-video"><div class="section-head"><h2>Watch Lisa’s author spotlight</h2><span class="lisa-eyebrow">Recorded author video</span></div><div class="lisa-event-grid"><div class="lisa-video"><video controls playsinline preload="none" poster="/redesign/lisa-maxvill/video-poster.jpg" src="/redesign/lisa-maxvill/author-spotlight.mp4" aria-label="Lisa Maxvill author spotlight video"></video><p>Author-supplied video · Reader Intelligence Book Club · 2:11</p></div><div class="lisa-video-books"><p class="lisa-eyebrow">Sponsored author spotlight</p><h3>Explore Lisa Maxvill’s books</h3>'+books.map(chapterBookTile).join("")+'</div></div></section>';
+}
 function home(){
- const pool=homeEditorialPool(),cur=hiddenBooks().filter(b=>!b.blastSlug),best=data.books.filter(b=>b.bestselling).sort((a,b)=>Number(!!a.plusFeatured)-Number(!!b.plusFeatured)),recent=[...data.books].sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date))).slice(0,15),authors=[...data.authors.filter(a=>a.blastSlug),...data.authors.filter(a=>!a.blastSlug&&a.photo)],deals=homeUnique(data.books.filter(b=>homeDealOffer(b))),sponsored=blastFirst(data.books.filter(b=>b.blastSlug));
- root.innerHTML='<div class="wrap reader-home">'+homeOpening(pool)+homeGenres()+
+ const pool=homeEditorialPool(),cur=hiddenBooks().filter(b=>!b.blastSlug),best=data.books.filter(b=>b.bestselling).sort((a,b)=>Number(!!a.plusFeatured)-Number(!!b.plusFeatured)),recent=[...data.books].sort((a,b)=>String(b.featured_date).localeCompare(String(a.featured_date))).slice(0,15),authors=[...data.authors.filter(a=>a.blastSlug),...data.authors.filter(a=>!a.blastSlug&&a.photo)],deals=homeUnique(data.books.filter(b=>homeDealOffer(b))),sponsored=blastFirst(data.books.filter(b=>b.blastSlug&&b.blastDate!==chapterDate));
+ root.innerHTML='<div class="wrap reader-home">'+chapterFeatured(true)+homeOpening(pool)+homeGenres()+
  (deals.length?section("Book deals under $5",deals,homeDealCard,{note:"Indicative US prices · Check the retailer for current offers"}):"")+
  section("Hidden Gems",cur,mini,{compact:true,view:url("hidden")})+
  section("New releases &amp; recent picks",recent,homeShelfCard,{view:url("catalog",{recent:"yes"})})+
@@ -241,9 +253,10 @@ function home(){
  communityHomePanel()+
  '<section class="section home-discovery"><div class="section-head"><h2>Read, connect &amp; discover</h2></div><div class="home-discovery-grid">'+homeDiscoverCard("Book clubs","Find a reading group, choose books together and share reading ideas.",url("club"),"/redesign/homepage-book-club.webp","Explore book clubs")+homeDiscoverCard("Behind the book","Discover the people behind the stories, explore their profiles and find more of their books.",url("authors"),"/redesign/homepage-behind-book.webp","Meet the authors")+'</div></section>'+
  section("Discover new authors",authors,authorCard,{authors:true,view:url("authors")})+
- (sponsored.length?section("The First Chapter 2027",sponsored,homeShelfCard,{view:blastLink(),note:"Sponsored book spotlights"}):"")+
+ (sponsored.length?section("Previous author spotlights",sponsored,homeShelfCard,{view:blastLink(),note:"Sponsored book spotlights"}):"")+
  authorHomePanel()+
  '<section class="section home-events"><div class="section-head"><h2>Events &amp; resources</h2><a href="'+url("events")+'">View events</a></div><div class="home-events-grid"><a href="'+blastLink()+'"><strong>The First Chapter 2027</strong><span>Explore featured books and authors.</span></a><a href="'+clubResource("book-club-reading-planner")+'"><strong>Book club resources</strong><span>Plan your next reading group.</span></a><a href="'+url("catalog",{featured:"yes"})+'"><strong>Featured books</strong><span>Explore our latest selections.</span></a></div></section>'+
+ lisaVideoFeature()+
  '<section class="section home-newsletter"><div><h2>The reader letter</h2><p>Curated book recommendations, author spotlights and reading lists in your inbox.</p></div><a class="button" href="'+url("plus")+'#reader-letter">Join our free newsletter</a></section></div>';
 }
 function findBook(id){return data.books.find(b=>b.id===id)}
@@ -252,7 +265,7 @@ function detail(){
  const b=findBook(q.get("id"));if(!b)return missing();
  const a=authorFor(b),other=data.books.filter(t=>t.author===b.author&&t.id!==b.id),related=data.books.filter(t=>t.id!==b.id&&t.genres.some(g=>b.genres.includes(g))).slice(0,15),content=cleanPublicBookText(b.description||b.hook||"A description is not yet available for this title. See the retailer listing for further details."),review=cleanPublicBookText(b.editorial),offer=selectedOffer(b);
  const author=a?'<div class="detail-author-card"><h3>Follow the author</h3><div class="detail-author-row"><a class="detail-author-profile" href="'+authorURL(a)+'">'+avatar(a)+'<span>'+esc(a.name)+'</span></a><button data-follow="'+esc(a.id)+'" class="button outline">'+(local.following[a.id]?"Following":"Follow")+'</button></div></div>':"";
- root.innerHTML='<div class="wrap detail">'+crumbs(b)+'<div class="detail-grid"><div class="detail-media"><div class="detail-cover">'+cover(b)+'</div>'+author+'</div><div class="detail-info"><h1>'+esc(b.title)+'</h1><p class="byline">By '+(a?'<a href="'+authorURL(a)+'">'+esc(b.author)+'</a>':esc(b.author))+'<span class="detail-format-label" id="detail-format-label">'+(offer?'Format: '+esc(offer.format):"")+'</span>'+(b.blastSlug?'<span class="detail-format-label">Sponsored spotlight</span>':"")+'</p><div class="meta-row">'+ratingStars(b,"detail-stars")+'</div><div class="description" id="description">'+esc(content)+'</div>'+bookFacts(b)+'</div><div class="detail-purchase" id="detail-purchase">'+purchasePanel(b)+'</div></div><div class="detail-lower"><div>'+(review?'<h2>Why we picked it</h2><p class="description">'+esc(review)+'</p>':"")+'<section class="review-panel" id="reviews"><h2>Reader reviews</h2><div id="public-review-list" aria-live="polite">'+communityReviewList(b)+'</div><div class="reader-review-editor" id="reader-review-editor">'+reviewEditor(b)+'</div></section></div></div>'+(other.length?section("More from "+esc(b.author),other,card):"")+section("Related books",related,card)+'</div>';
+ root.innerHTML='<div class="wrap detail">'+crumbs(b)+'<div class="detail-grid"><div class="detail-media"><div class="detail-cover">'+cover(b)+'</div>'+author+'</div><div class="detail-info"><h1>'+esc(b.title)+'</h1><p class="byline">By '+(a?'<a href="'+authorURL(a)+'">'+esc(b.author)+'</a>':esc(b.author))+'<span class="detail-format-label" id="detail-format-label">'+(offer?'Format: '+esc(offer.format):"")+'</span>'+(b.blastSlug?'<span class="detail-format-label">Sponsored spotlight</span>':"")+'</p><div class="meta-row">'+ratingStars(b,"detail-stars")+'</div><div class="description" id="description">'+esc(content)+'</div>'+(b.blastSlug&&b.blastDate===chapterDate?'<p><a class="button outline" href="'+blastLink(b.blastSlug)+'">Read full author spotlight</a></p>':"")+bookFacts(b)+'</div><div class="detail-purchase" id="detail-purchase">'+purchasePanel(b)+'</div></div><div class="detail-lower"><div>'+(review?'<h2>Why we picked it</h2><p class="description">'+esc(review)+'</p>':"")+'<section class="review-panel" id="reviews"><h2>Reader reviews</h2><div id="public-review-list" aria-live="polite">'+communityReviewList(b)+'</div><div class="reader-review-editor" id="reader-review-editor">'+reviewEditor(b)+'</div></section></div></div>'+(other.length?section("More from "+esc(b.author),other,card):"")+section("Related books",related,card)+'</div>';
  const purchase=$("#detail-purchase");
  purchase.addEventListener("click",e=>{
   const button=e.target.closest("button[data-edition]");if(!button)return;
@@ -291,7 +304,7 @@ function render(){
  }
  const label=({book:data.books.find(b=>b.id===q.get("id"))?.title,author:data.authors.find(a=>a.id===q.get("id"))?.name,catalog:q.get("genre")||"Book catalog",authors:"Authors",club:"Book clubs",community:"Reader community",hidden:"Hidden gems",events:"Events"})[route];
  if(label)document.title=label+" | Picked by Halcyon";
- rcount=0;switch(route){case "home":home();loadCommunityHome();break;case "community":communityPage();break;case "plus":plusPage();break;case "for-authors":forAuthorsPage();break;case "club":clubPage();break;case "blast":migratedPage("blast");break;case "club-resource":migratedPage("club-resource");break;case "feature":migratedPage("feature");break;case "info":migratedPage("info");break;case "book":detail();break;case "author":authorPage();break;case "catalog":catalogue();break;case "hidden":catalogue(true);break;case "authors":allAuthors();break;case "library":library();break;case "account":accountPage();break;case "reader":publicReaderPage();break;case "connections":readerConnectionsPage();break;case "signup":signup();break;case "onboarding":onboarding();break;case "notifications":notificationsPage();break;case "goal":if(accountReady())goalForm();else location.replace(url("account"));break;default:simple()}updateRails()}
+ rcount=0;switch(route){case "events":eventsPage();break;case "home":home();loadCommunityHome();break;case "community":communityPage();break;case "plus":plusPage();break;case "for-authors":forAuthorsPage();break;case "club":clubPage();break;case "blast":migratedPage("blast");break;case "club-resource":migratedPage("club-resource");break;case "feature":migratedPage("feature");break;case "info":migratedPage("info");break;case "book":detail();break;case "author":authorPage();break;case "catalog":catalogue();break;case "hidden":catalogue(true);break;case "authors":allAuthors();break;case "library":library();break;case "account":accountPage();break;case "reader":publicReaderPage();break;case "connections":readerConnectionsPage();break;case "signup":signup();break;case "onboarding":onboarding();break;case "notifications":notificationsPage();break;case "goal":if(accountReady())goalForm();else location.replace(url("account"));break;default:simple()}updateRails()}
 async function changeBook(id,patch){if(account){local=(await readerAPI("book",{id,...patch})).state;header();return}if("shelf" in patch){if(patch.shelf)local.saved[id]=patch.shelf;else delete local.saved[id]}if("rating" in patch)local.ratings[id]=patch.rating;if("review" in patch)local.reviews[id]=patch.review;persist()}
 async function changeFollow(id,follow){if(account){local=(await readerAPI("follow",{id,follow})).state;return}if(follow)local.following[id]=true;else delete local.following[id];persist()}
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
@@ -335,7 +348,7 @@ document.addEventListener("change",async e=>{let t=e.target;if(!t.dataset.shelf|
 // A previously cached HTML shell may not yet include the new page script.
 async function bootRedesign(){
  if(typeof blastLink==="undefined"){
-   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=20261231-catalog-batch18";script.onload=resolve;script.onerror=reject;document.head.append(script)});
+   await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-pages.js?v=lisa-20270101";script.onload=resolve;script.onerror=reject;document.head.append(script)});
  }
  if(typeof communityPage==="undefined"){
    await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="reader-community.js?v=20261231-catalog-batch18";script.onload=resolve;script.onerror=reject;document.head.append(script)});

@@ -1,6 +1,54 @@
 {
   "books": [
     {
+      "id": "lisa-tax-sale-properties",
+      "title": "How to Find Tax Sale Properties",
+      "genres": [
+        "Nonfiction"
+      ],
+      "tag": "Real estate",
+      "image": "/redesign/lisa-maxvill/tax-sale-properties.jpg",
+      "amazon": "https://www.amazon.com/dp/B0HVVQFF8M",
+      "blastSlug": "lisa-tax-sale-properties",
+      "hook": "A low price is only the beginning.",
+      "description": "The prospect of buying a tax-sale property can be compelling. Knowing what lies behind the listing is the harder part. Virginia Realtor Lisa Maxvill draws on more than two decades of experience with default properties to make that research feel approachable.\n\nThe guide explores official sale listings, property records and questions of title, liens, repairs and local rules. Its focus is on preparation and judgment, not chasing a seemingly irresistible bargain.\n\nThe revised edition includes 16 worked examples, 12 state profiles, worksheets and checklists, a chapter on Virginia judicial sales and a structured plan for the first 90 days.",
+      "audience": "For first-time property investors, prospective homebuyers and readers who want to understand tax sales before making a financial commitment.",
+      "detail": "An educational resource grounded in the author's research and experience. Not legal or financial advice; no investment outcome is guaranteed.",
+      "author": "Lisa Maxvill",
+      "photo": "/redesign/lisa-maxvill/portrait.webp",
+      "authorBio": "A Virginia-licensed Realtor since 2002, Lisa has sold more than 125 default properties and was a top real estate agent from 2007 to 2009. She is also a public-school educator and founder of USA Housing News.",
+      "status": "current",
+      "featured_date": "2027-01-01",
+      "blastDate": "2027-01-01",
+      "blastOrder": 0,
+      "sort_index": -2,
+      "bestselling": false
+    },
+    {
+      "id": "lisa-realtor-who-gives-back",
+      "title": "The Realtor Who Gives Back",
+      "genres": [
+        "Young Adult"
+      ],
+      "tag": "Contemporary adventure",
+      "image": "/redesign/lisa-maxvill/the-realtor-who-gives-back.jpg",
+      "amazon": "https://www.amazon.com/dp/B0HX8HPQRH",
+      "blastSlug": "lisa-realtor-who-gives-back",
+      "hook": "Every house has a history. This one has a secret.",
+      "description": "A storm at a house on Gordon Road sets off an unexpected mystery for a Realtor and teacher. A concealed room, a locked box and a letter lead to a stranger's unsettling offer. With a deadline looming, curiosity gives way to a test of judgment and courage.\n\nInspired by episodes from Lisa Maxvill's own life in the Washington, DC, region, this clean adventure draws together the challenges of finding one's way, the value of education and the quiet power of helping others. Written by a special education teacher who wanted to rekindle young people's interest in reading, the novel makes space for both suspense and meaningful conversations about work, homeownership and community.",
+      "audience": "For teens ages 13+, mature middle-school readers, families, librarians, teachers and book clubs looking for an uplifting adventure with a purpose.",
+      "detail": "The author's companion Virginia SOL student workbook for grades 6-12 can support classroom reading and writing activities alongside the novel.",
+      "author": "Lisa Maxvill",
+      "photo": "/redesign/lisa-maxvill/portrait.webp",
+      "authorBio": "A Virginia-licensed Realtor since 2002, Lisa has sold more than 125 default properties and was a top real estate agent from 2007 to 2009. She is also a public-school educator and founder of USA Housing News.",
+      "status": "current",
+      "featured_date": "2027-01-01",
+      "blastDate": "2027-01-01",
+      "blastOrder": 1,
+      "sort_index": -1,
+      "bestselling": false
+    },
+    {
       "id": "a6034210-8a8a-4da6-bf61-6dfe988e2b71",
       "title": "Harbinger: The Prophet's Game",
       "author": "Steven Harrison",
@@ -5332,6 +5380,21 @@
     }
   ],
   "authors": [
+    {
+      "id": "lisa-maxvill",
+      "name": "Lisa Maxvill",
+      "books": [
+        "How to Find Tax Sale Properties",
+        "The Realtor Who Gives Back"
+      ],
+      "photo": "/redesign/lisa-maxvill/portrait.webp",
+      "genres": [
+        "Nonfiction",
+        "Young Adult"
+      ],
+      "bio": "A Virginia-licensed Realtor since 2002, Lisa has sold more than 125 default properties and was a top real estate agent from 2007 to 2009. She is also a public-school educator and founder of USA Housing News.",
+      "blastSlug": "lisa-tax-sale-properties"
+    },
     {
       "id": "legacy-author-023",
       "name": "A.J. Rivers",

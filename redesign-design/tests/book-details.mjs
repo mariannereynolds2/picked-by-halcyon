@@ -145,13 +145,13 @@ for(const [id,[format,amount,estimated]] of Object.entries(currentBatch)){
 const harbinger=catalog.books.find(b=>b.id==="a6034210-8a8a-4da6-bf61-6dfe988e2b71");
 assert(price(harbinger).includes("Approx. US$20.48"));
 for(const b of catalog.books)for(const offer of [b.retailerOffer,...(b.retailerAlternatives||[])].filter(Boolean))assert.equal(offer.currency,"USD");
-assert.equal(catalog.books.filter(b=>b.description).length,92);
+assert.equal(catalog.books.filter(b=>b.description).length,94);
 assert.equal(catalog.books.filter(b=>b.bookDetails).length,73);
 
 const detailTemplate=main.slice(main.indexOf("function detail(){"),main.indexOf("\nfunction ",main.indexOf("function detail(){")+1));
 assert(!detailTemplate.includes("Read the sponsored Book Blast spotlight"));
 assert(!detailTemplate.includes("Read original editorial feature"));
-assert(detailTemplate.includes("Sponsored Book Blast</span>"));
+assert(detailTemplate.includes("Sponsored spotlight</span>"));
 assert(!main.includes("↗"));
 assert(main.includes('reviewEditor(b)'));
 console.log("Book details tests passed: 76 matched listing-price records plus a Goodreads synopsis, 1 unavailable, 1 from-price; no unsupported prices.");

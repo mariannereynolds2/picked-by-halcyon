@@ -8,9 +8,14 @@ function pageField(id,label,type="text",attrs=""){return '<label class="page-fie
 // catalog record, so all cards, filters, rating/review and reading-list actions
 // use the same stable book ID. The directory opens the approved spotlight.
 function blastDirectory(){
- const books=blastFirst(data.books.filter(b=>b.blastSlug));
+ const books=blastFirst(data.books.filter(b=>b.blastSlug&&b.blastDate!==chapterDate));
  document.title="The First Chapter 2027 | Picked by Halcyon";
- root.innerHTML=legacyNav("blast","directory")+'<div class="wrap blast-directory"><section class="blast-directory-hero"><div><h1>The First Chapter 2027</h1><p>Start the year with a story worth remembering.</p></div></section><section class="section blast-shelf"><div class="section-head"><h2>Featured books</h2></div><p class="sponsorship-note">This collection contains sponsored author spotlights.</p><div class="blast-cover-grid">'+books.map(b=>'<a class="blast-cover-card" href="'+blastLink(b.blastSlug)+'" aria-label="'+esc(b.title+" by "+b.author+" — open sponsored spotlight")+'"><span class="blast-cover-art">'+cover(b)+'</span></a>').join("")+'</div></section></div>';
+ root.innerHTML=legacyNav("blast","directory")+'<div class="wrap blast-directory">'+chapterFeatured(true)+lisaVideoFeature()+'<section class="section blast-shelf"><div class="section-head"><h2>Previous author spotlights</h2></div><p class="sponsorship-note">Explore sponsored author spotlights from December 2026.</p><div class="blast-cover-grid">'+books.map(b=>'<a class="blast-cover-card" href="'+blastLink(b.blastSlug)+'" aria-label="'+esc(b.title+" by "+b.author+" — open sponsored spotlight")+'"><span class="blast-cover-art">'+cover(b)+'</span></a>').join("")+'</div></section></div>';
+}
+function eventsPage(){
+ document.title="Events & resources | Picked by Halcyon";
+ root.innerHTML='<div class="wrap section catalog-head"><h1>Events &amp; resources</h1>'+lisaVideoFeature()+'<section class="section"><div class="tiles">'+tile("The First Chapter 2027","Featured authors and books",blastLink())+tile("Book club resources","Plan your next reading group",clubResource("book-club-reading-planner"))+tile("Featured books","Explore our latest selections",url("catalog",{featured:"yes"}))+'</div></section></div>';
+ if(location.hash==="#lisa-author-video")requestAnimationFrame(()=>document.getElementById("lisa-author-video")?.scrollIntoView());
 }
 function authorHomePanel(){
  return '<section class="section author-home"><div class="author-home-copy"><h2>For authors</h2><p>Introduce your book to readers through a dedicated spotlight, author profile and a feature in The First Chapter 2027 newsletter.</p><a class="button" href="'+url("for-authors")+'">Submit your book</a></div><div class="author-home-price"><span>The First Chapter 2027</span><strong>$25</strong><span>USD per book</span><a href="'+url("for-authors")+'">View what’s included</a></div></section>';
@@ -108,7 +113,7 @@ function clubPage(){
  $("#club-search").oninput=display;load(0);
 }
 function legacyNav(kind,slug){
- if(kind==="blast")return '<nav class="migrated-nav wrap" aria-label="The First Chapter 2027 navigation">'+[["Featured authors","directory"],["Website sample","book-blast"],["Email sample","book-blast-email"]].map(([label,id])=>'<a href="'+blastLink(id)+'"'+(slug===id?' aria-current="page"':"")+'>'+esc(label)+'</a>').join("")+'<a href="'+url("for-authors")+'">For authors</a></nav>';
+ if(kind==="blast")return '<nav class="migrated-nav wrap" aria-label="The First Chapter 2027 navigation">'+[["Featured authors","directory"]].map(([label,id])=>'<a href="'+blastLink(id)+'"'+(slug===id?' aria-current="page"':"")+'>'+esc(label)+'</a>').join("")+'<a href="'+url("for-authors")+'">For authors</a></nav>';
  if(kind==="club-resource")return '<nav class="migrated-nav wrap" aria-label="Book club resources"><a href="'+url("club")+'">Book Club</a><a href="'+clubResource("book-club-discussion-questions")+'">Discussion questions</a><a href="'+clubResource("book-club-reading-planner")+'">Reading planner</a><a href="'+clubResource("how-to-choose-a-book-club-book")+'">Choose a book</a></nav>';
  return "";
 }
